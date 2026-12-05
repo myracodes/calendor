@@ -10,6 +10,7 @@ import {
 } from "../../../../home/today"
 import type { LifeEventEntry } from "../../../../lifeEvents/types"
 import { Card } from "../../../../shared/Card/Card"
+import { useDoubleTap } from "../../../../shortcuts/useDoubleTap"
 import "./TodayCard.css"
 
 interface TodayCardProps {
@@ -18,6 +19,8 @@ interface TodayCardProps {
   lifeEvents: LifeEventEntry[]
   /** Échec du chargement des anniversaires : signalé à leur place. */
   lifeEventsError: string | null
+  /** Double-clic / double-toucher sur la date : affiche les pages cachées. */
+  onDateDoubleTap: () => void
 }
 
 /**
@@ -28,7 +31,9 @@ export function TodayCard({
   now,
   lifeEvents,
   lifeEventsError,
+  onDateDoubleTap,
 }: TodayCardProps) {
+  const dateTapHandlers = useDoubleTap(onDateDoubleTap)
   const holiday = publicHolidayOn(now)
   const birthdays = birthdaysOn(lifeEvents, now)
   const schedules = schedulesOn(now)
@@ -37,7 +42,7 @@ export function TodayCard({
     <Card variantColor="sun">
       <div className="today-card-columns">
         <div className="today-card-column">
-          <h2 className="today-card-date">{formatLongDate(now)}</h2>
+          <h2 className="today-card-date" {...dateTapHandlers}>{formatLongDate(now)}</h2>
           <p className="today-card-time">{formatTime(now)}</p>
           {holiday !== undefined && (
             <p className="today-card-holiday">Jour férié : {holiday.name}</p>

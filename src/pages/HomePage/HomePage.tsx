@@ -3,9 +3,11 @@ import { useLifeEvents } from "../../lifeEvents/useLifeEvents"
 import { TodayCard } from "./components/TodayCard/TodayCard"
 import { WeatherCard } from "./components/WeatherCard/WeatherCard"
 
-// Page d'accueil, ouverte par le titre de l'app : la journée en un coup d'œil.
-export function HomePage() {
-  // Une seule horloge pour toutes les cards : à minuit, tout passe au jour suivant ensemble.
+interface HomePageProps {
+  onDateDoubleTap: () => void
+}
+
+export function HomePage({ onDateDoubleTap }: HomePageProps) {
   const now = useNow()
   const lifeEvents = useLifeEvents()
 
@@ -15,6 +17,7 @@ export function HomePage() {
         now={now}
         lifeEvents={lifeEvents.entries}
         lifeEventsError={lifeEvents.loadError}
+        onDateDoubleTap={onDateDoubleTap}
       />
       <WeatherCard />
     </>

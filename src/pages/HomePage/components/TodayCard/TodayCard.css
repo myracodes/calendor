@@ -40,6 +40,14 @@
 }
 
 /* Intl écrit le jour en minuscule (« samedi 21 novembre 2026 ») */
+/* Cible du double-clic */
+.today-card-date {
+  -webkit-user-select: none;
+  user-select: none;
+  /* Sans ça, iOS zoome au double-toucher au lieu de le transmettre. */
+  touch-action: manipulation;
+}
+
 .today-card-date::first-letter {
   text-transform: uppercase;
 }

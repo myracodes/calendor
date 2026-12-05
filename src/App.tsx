@@ -1,4 +1,4 @@
-import { useEffect } from "react"
+import { useState } from "react"
 import { HashRouter, Link, Navigate, Route, Routes } from "react-router-dom"
 import "./App.css"
 import { AuthProvider } from "./auth/AuthProvider"
@@ -28,7 +28,6 @@ import { Navbar } from "./shared/Navbar/Navbar"
 import { RestrictedRoute } from "./shared/RestrictedRoute/RestrictedRoute"
 import { useAccountKeySequence } from "./shortcuts/useAccountKeySequence"
 import { useKeySequence } from "./shortcuts/useKeySequence"
-import { useLongPress } from "./shortcuts/useLongPress"
 import { isSupabaseConfigured } from "./supabase/client"
 import { COMMIT_HASH } from "./version"
 import { WEIGHT_PATH } from "./weight/weightPath"
@@ -55,30 +54,20 @@ export default function App() {
   )
 }
 
-const VERSION_PRESS_TO_UNLOCK_MS = 2000
-
 function AppContent() {
   // Pages cachées (Poids) : visibles une fois la séquence de touches du
-  // compte tapée, ou la version maintenue enfoncée, jusqu'au prochain
-  // rechargement de l'app. Réservées aux comptes qui ont une séquence en
-  // base (supabase/shortcuts.sql) : sans elle, l'appui long ne fait rien non
-  // plus.
+  // compte tapée, ou un double-clic / double-toucher sur la date du jour
+  // (accueil), jusqu'au prochain rechargement de l'app. Réservées aux comptes
+  // qui ont une séquence en base (supabase/shortcuts.sql) : sans elle, le
+  // double-clic ne fait rien non plus.
   const keySequence = useAccountKeySequence()
   const keySequenceTyped = useKeySequence(keySequence)
-  const [versionPressed, versionPressHandlers] = useLongPress(
-    VERSION_PRESS_TO_UNLOCK_MS,
-  )
-  const unlockedByPress = versionPressed && keySequence !== null
-  const secretPagesUnlocked = keySequenceTyped || unlockedByPress
+  const [dateDoubleTapped, setDateDoubleTapped] = useState(false)
+  const secretPagesUnlocked =
+    keySequenceTyped || (dateDoubleTapped && keySequence !== null)
   // Pages réservées (CV) : visibles seulement des comptes qui y ont accès en
   // base (supabase/page_access.sql).
   const pageAccess = useAccountPageAccess()
-
-  // Le pied de page est loin du menu : remonte en haut de la page pour
-  // montrer l'onglet qui vient d'apparaître.
-  useEffect(() => {
-    if (unlockedByPress) window.scrollTo({ top: 0, behavior: "smooth" })
-  }, [unlockedByPress])
 
   return (
     <HashRouter>
@@ -101,7 +90,12 @@ function AppContent() {
 
         <Routes>
           <Route path="/" element={<LastPageRedirect />} />
-          <Route path={HOME_PATH} element={<HomePage />} />
+          <Route
+            path={HOME_PATH}
+            element={
+              <HomePage onDateDoubleTap={() => setDateDoubleTapped(true)} />
+            }
+          />
           <Route path="/calendars" element={<CalendarsPage />} />
           <Route path="/planning" element={<PlanningPage />} />
           <Route path="/budget" element={<BudgetPage />} />
@@ -137,7 +131,7 @@ function AppContent() {
         </Routes>
 
         <footer className="footer">
-          <p className="footer-version" {...versionPressHandlers}>
+          <p>
             version {COMMIT_HASH}
           </p>
         </footer>
