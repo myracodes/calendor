@@ -11,7 +11,8 @@ import type {
 // LocalizedText dans ../types.ts.
 
 const EXPERIENCE_START_YEAR = 2021
-const EXPERIENCE_START_MONTH = 11 // novembre
+const EXPERIENCE_START_MONTH = 7 // juillet
+const MONTHS_BEFORE_ROUNDING_UP = 6 // Si on a dépassé ce nombre de mois dans l'année en cours, on arrondit à l'année suivante.
 
 function getExperienceYears() {
   const now = new Date()
@@ -28,7 +29,9 @@ function getExperienceYears() {
   let years = Math.floor(totalMonths / 12)
   const remainingMonths = totalMonths % 12
 
-  if (remainingMonths > 6) {
+  // À 4 mois ou moins de l'année suivante, on arrondit déjà à celle-ci
+  // (ex. 5 ans et 8 mois → 6 ans).
+  if (remainingMonths >= MONTHS_BEFORE_ROUNDING_UP) {
     years += 1
   }
 
@@ -50,10 +53,10 @@ export const PITCHES: Record<CvPitch, LocalizedText> = {
     With a strong understanding of technical challenges, I provide reliable estimates, anticipate risks, and manage projects requiring rigor and coordination, including in the banking sector. I use AI pragmatically to improve efficiency, automate tasks, and enhance processes.`,
   },
   pm: {
-    fr: `Cheffe de projets IT issue du développement web, avec 6 ans d'expérience dans la tech et 4 ans dans le secteur bancaire, et une forte sensibilité produit.
+    fr: `Cheffe de projets IT issue du développement web, avec ${getExperienceYears()} ans d'expérience dans la tech et 4 ans dans le secteur bancaire, et une forte sensibilité produit.
     Mon double profil me permet d'assurer une coordination fluide entre équipes métier et technique, en garantissant la qualité du delivery.
     Habituée aux environnements exigeants et Agile, j'anticipe les risques, j'optimise les processus, je facilite la communication, et je pilote des projets nécessitant de la rigueur. J'utilise l'IA pour renforcer l'efficacité collective.`,
-    en: `IT Project Manager with a background in web development, 6 years of experience in tech, and 4 years in the banking sector, and a strong product sensibility.
+    en: `IT Project Manager with a background in web development, ${getExperienceYears()} years of experience in tech, and 4 years in the banking sector, and a strong product sensibility.
     My hybrid profile enables smooth coordination between business and technical teams, ensuring delivery quality.
     Accustomed to demanding, Agile environments, I anticipate risks, optimize processes, facilitate communication, and manage projects that require rigor. I use AI to strengthen collective efficiency.`,
   },
