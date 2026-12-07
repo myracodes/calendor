@@ -50,10 +50,10 @@ export const PITCHES: Record<CvPitch, LocalizedText> = {
     With a strong understanding of technical challenges, I provide reliable estimates, anticipate risks, and manage projects requiring rigor and coordination, including in the banking sector. I use AI pragmatically to improve efficiency, automate tasks, and enhance processes.`,
   },
   pm: {
-    fr: `Cheffe de projets IT issue du développement web, avec 5 ans d'expérience dans la tech, 4 ans dans le secteur bancaire, et une forte sensibilité produit.
+    fr: `Cheffe de projets IT issue du développement web, avec 6 ans d'expérience dans la tech et 4 ans dans le secteur bancaire, et une forte sensibilité produit.
     Mon double profil me permet d'assurer une coordination fluide entre équipes métier et technique, en garantissant la qualité du delivery.
     Habituée aux environnements exigeants et Agile, j'anticipe les risques, j'optimise les processus, je facilite la communication, et je pilote des projets nécessitant de la rigueur. J'utilise l'IA pour renforcer l'efficacité collective.`,
-    en: `IT Project Manager with a background in web development, 5 years of experience in tech, including 4 years in the banking sector, and a strong product sensibility.
+    en: `IT Project Manager with a background in web development, 6 years of experience in tech, and 4 years in the banking sector, and a strong product sensibility.
     My hybrid profile enables smooth coordination between business and technical teams, ensuring delivery quality.
     Accustomed to demanding, Agile environments, I anticipate risks, optimize processes, facilitate communication, and manage projects that require rigor. I use AI to strengthen collective efficiency.`,
   },
