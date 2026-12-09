@@ -1,0 +1,6 @@
+/* Les mois du poste, suivis de l'étiquette « Pas en décembre » */
+.budget-line-row-months {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

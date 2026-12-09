@@ -1,0 +1,30 @@
+/* Liseré de la couleur du bandeau de la rubrique sur la feuille imprimée
+   (CATEGORY_HEADER_COLORS de src/pdf/budget/budgetTheme.ts), pour passer de
+   l'une à l'autre d'un coup d'œil. Décoratif : le titre nomme la rubrique. */
+.budget-category {
+  padding-left: 0.75rem;
+  border-left: 4px solid var(--budget-category-color);
+}
+
+.budget-category--income {
+  --budget-category-color: var(--celadon);
+}
+
+.budget-category--fixed {
+  --budget-category-color: var(--cotton-rose);
+}
+
+.budget-category--variable {
+  --budget-category-color: var(--powder-petal);
+}
+
+.budget-category--savings {
+  --budget-category-color: var(--sky-blue);
+}
+
+/* Le contenu d'une rubrique : ses postes, puis les suggestions */
+.budget-category-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

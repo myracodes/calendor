@@ -60,6 +60,7 @@ Chaque table choisit, par ses règles RLS (`supabase/*.sql`), si ses données so
 | `gift_ideas` | Idées cadeaux de chaque personne | Propres à chaque compte, comme `gift_recipients`. |
 | `planning_tasks` | Tâches du planning | Propres à chaque compte : elle démarre avec un planning vide et ne voit pas celui des autres. |
 | `life_events` | Anniversaires et décès (calendriers, accueil) | Propres à chaque compte : elle démarre sans anniversaire et ne voit pas ceux des autres. |
+| `budget_lines` | Postes du budget mensuel (revenus, dépenses, épargne) | Propres à chaque compte : elle démarre avec un budget vide et ne voit pas celui des autres. |
 
 | `cv_contact` | Coordonnées du CV de Myriam | **Partagées** : tout compte connecté peut les lire (en générant le CV). À restreindre si le compte n'est pas pour une personne de confiance. |
 

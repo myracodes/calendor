@@ -1,0 +1,35 @@
+/* La phrase, puis le bilan */
+.budget-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.budget-overview-sentence {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--ink);
+}
+
+/* Couleurs d'état, à 7:1 au moins sur --surface (voir index.css) */
+.budget-overview-sentence--positive {
+  color: var(--success);
+}
+
+.budget-overview-sentence--negative {
+  color: var(--danger);
+}
+
+/* Ligne du solde, séparée des totaux des rubriques par un filet plus épais.
+   Double classe pour l'emporter sur le filet des cellules du tableau. */
+.table .budget-overview-balance > :is(th, td) {
+  border-top: 2px solid var(--line);
+}
+
+.table .budget-overview-balance--positive > :is(th, td) {
+  color: var(--success);
+}
+
+.table .budget-overview-balance--negative > :is(th, td) {
+  color: var(--danger);
+}

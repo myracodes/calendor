@@ -1,7 +1,8 @@
 import type { ReactNode } from "react"
 import "./Alert.css"
 
-export type AlertVariantColor = "danger"
+/** danger : quelque chose ne marche pas ; warning : la page marche, en mode dégradé (données non enregistrées…). */
+export type AlertVariantColor = "danger" | "warning"
 
 interface AlertProps {
   variantColor: AlertVariantColor

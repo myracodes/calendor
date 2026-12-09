@@ -14,18 +14,30 @@ export const DEATH = "#8f7bd8" // accent-strong de l'app
 export const FESTIVE = "#3d84b8" // sky-blue foncé, lisible sur fond clair
 export const SCHEDULE = "#3f8f63" // celadon foncé, lisible sur fond clair
 
+// Les teintes pastel de l'app (tokens du même nom dans src/index.css).
+export const LEMON_CHIFFON = "#fbf8cc"
+export const POWDER_PETAL = "#fde4cf"
+export const COTTON_ROSE = "#ffcfd2"
+export const PINK_ORCHID = "#f1c0e8"
+export const PERIWINKLE = "#cfbaf0"
+export const BABY_BLUE_ICE = "#a3c4f3"
+export const SKY_BLUE = "#90dbf4"
+export const ELECTRIC_AQUA = "#8eecf5"
+export const SOFT_CYAN = "#98f5e1"
+export const CELADON = "#b9fbc0"
+
 // Le dégradé arc-en-ciel de l'app, décliné en dix teintes pastel.
 export const RAINBOW = [
-  "#fbf8cc", // lemon-chiffon
-  "#fde4cf", // powder-petal
-  "#ffcfd2", // cotton-rose
-  "#f1c0e8", // pink-orchid
-  "#cfbaf0", // periwinkle
-  "#a3c4f3", // baby-blue-ice
-  "#90dbf4", // sky-blue
-  "#8eecf5", // electric-aqua
-  "#98f5e1", // soft-cyan
-  "#b9fbc0", // celadon
+  LEMON_CHIFFON,
+  POWDER_PETAL,
+  COTTON_ROSE,
+  PINK_ORCHID,
+  PERIWINKLE,
+  BABY_BLUE_ICE,
+  SKY_BLUE,
+  ELECTRIC_AQUA,
+  SOFT_CYAN,
+  CELADON,
 ]
 
 // Horaires hebdomadaires (voir src/events/schedules.ts)

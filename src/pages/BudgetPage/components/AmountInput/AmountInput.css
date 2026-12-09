@@ -1,0 +1,17 @@
+/* Le champ et son « € », sur la même ligne */
+.amount-input {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* De quoi afficher « 1 250,00 », chiffres calés à droite comme dans la
+   colonne des montants. Sélecteur de la règle des champs (App.css) repris
+   pour l'emporter sur sa largeur. */
+.amount-input
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+  [type="color"]
+) {
+  width: 6.5rem;
+  text-align: right;
+}

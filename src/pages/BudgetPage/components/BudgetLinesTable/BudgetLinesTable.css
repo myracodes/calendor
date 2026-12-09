@@ -1,0 +1,10 @@
+/* La ligne d'ajout, en pied de tableau : séparée des postes par le filet de
+   leur dernière ligne, sans filet sous elle. Double classe pour l'emporter
+   sur le filet des cellules du tableau. */
+.table tfoot > tr > td {
+  border-bottom: none;
+}
+
+.table tbody:not(:empty) + tfoot > tr:first-child > td {
+  border-top: 1px solid var(--line);
+}

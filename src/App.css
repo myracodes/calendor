@@ -178,6 +178,12 @@ input[type="number"] {
   width: 6.5rem;
 }
 
+/* Champ dont la saisie n'est pas valide (montant mal tapé…), signalé dès la
+   frappe ; --danger est à 7,9:1 sur --surface. */
+input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+
 /* Champ désactivé : intérieur grisé et texte atténué, pour le distinguer d'un champ actif.
    Le sélecteur des inputs reprend celui de la règle des champs (plus haut) pour l'emporter
    sur sa couleur et son fond. */

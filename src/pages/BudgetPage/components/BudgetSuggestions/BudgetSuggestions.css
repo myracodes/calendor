@@ -1,0 +1,9 @@
+/* « Suggestions : + Loyer + Internet… », qui passent à la ligne au besoin */
+.budget-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.25rem;
+  font-size: 0.9rem;
+  color: var(--ink);
+}

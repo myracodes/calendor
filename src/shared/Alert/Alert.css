@@ -25,6 +25,12 @@
   --alert-ink: var(--danger);
 }
 
+/* Liseré uni : --warning n'a pas de dégradé dans le thème. Titre à 7:1 au moins sur --surface. */
+.alert--warning {
+  --alert-accent: var(--warning);
+  --alert-ink: var(--warning);
+}
+
 .alert-title {
   margin: 0;
   font-size: 0.8rem;

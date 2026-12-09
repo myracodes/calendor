@@ -1,0 +1,26 @@
+/* Ligne des champs suivie de celle des mois : pas de filet entre les deux,
+   qui forment un seul poste. Double classe pour l'emporter sur le filet des
+   cellules du tableau. */
+.table .budget-line-form-row--with-months > td {
+  border-bottom: none;
+}
+
+/* Les cases des mois passent à la ligne, au lieu d'élargir le tableau comme
+   une valeur de cellule */
+.table .budget-line-form-months-cell {
+  white-space: normal;
+}
+
+/* Les douze cases côte à côte */
+.budget-line-form-months {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.budget-line-form-months legend {
+  margin-bottom: 0.3rem;
+}
