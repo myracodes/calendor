@@ -360,7 +360,7 @@ export const EXPERIENCES: LocalizedExperience[] = [
     context: [
       {
         fr: "GOOD Vibes est un système d'envoi de vidéos interactives par SMS, paramétrable via un dashboard admin ; Visigo est l'agence qui l'édite.",
-        en: "GOOD Vibes is a system for sending interactive videos via SMS, configurable through an admin dashboard ; Visigo is the agency that publishes it.",
+        en: "GOOD Vibes is a system for sending interactive videos via SMS, configurable through an admin dashboard; Visigo is the agency that publishes it.",
       },
     ],
     missions: [
