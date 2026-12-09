@@ -42,11 +42,11 @@ export const BUDGET_CATEGORIES: BudgetCategoryInfo[] = [
   },
   {
     id: "savings",
-    label: "Épargne",
+    label: "Épargne / investissements",
     placeholder: "Livret A",
-    addedTo: "à l'épargne",
-    removedFrom: "de l'épargne",
-    within: "dans l'épargne",
+    addedTo: "à l'épargne et aux investissements",
+    removedFrom: "de l'épargne et des investissements",
+    within: "dans l'épargne et les investissements",
   },
 ]
 

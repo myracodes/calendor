@@ -12,7 +12,7 @@ type BudgetLineRow = {
   id: string
   category: BudgetCategory
   label: string
-  amount: number
+  amount: number | null
   months: Month[] | null
   created_at: string
 }
@@ -25,8 +25,9 @@ function toLine(row: BudgetLineRow): BudgetLine {
     id: row.id,
     category: row.category,
     label: row.label,
-    // numeric : renvoyé en texte par certaines versions de l'API.
-    amount: Number(row.amount),
+    // numeric : renvoyé en texte par certaines versions de l'API. Pas de
+    // Number(null), qui donnerait 0 : un montant inconnu reste inconnu.
+    amount: row.amount === null ? null : Number(row.amount),
     months: row.months,
     createdAt: row.created_at,
   }

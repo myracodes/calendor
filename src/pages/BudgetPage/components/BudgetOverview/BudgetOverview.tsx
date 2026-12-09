@@ -4,10 +4,11 @@ import { periodName } from "../../../../budget/period"
 import {
   balance,
   categoryTotal,
+  countMissingAmounts,
   shareOfIncome,
 } from "../../../../budget/totals"
 import type { BudgetLine, BudgetPeriod } from "../../../../budget/types"
-import { prefixWithDe } from "../../../../french"
+import { plural, prefixWithDe } from "../../../../french"
 import { Table } from "../../../../shared/Table/Table"
 import "./BudgetOverview.css"
 
@@ -36,7 +37,8 @@ function ShareCell({ share }: { share: number | null }) {
 /**
  * Ce qui reste en fin de mois, en une phrase (en vert, en rouge si le budget
  * ne tient pas), puis le bilan : le total de chaque rubrique et sa part des
- * revenus (le taux d'épargne pour l'Épargne), et le solde.
+ * revenus, et le solde. Les postes sans montant ne comptent pas : la phrase
+ * le rappelle, pour que le solde ne rassure pas à tort.
  */
 export function BudgetOverview({ period, lines }: BudgetOverviewProps) {
   const name = periodName(period)
@@ -46,6 +48,16 @@ export function BudgetOverview({ period, lines }: BudgetOverviewProps) {
       <p className="budget-overview-sentence">
         Aucun poste en {name} : ajoute tes revenus et tes dépenses ci-dessous
         pour voir ce qui reste en fin de mois.
+      </p>
+    )
+  }
+
+  const missingCount = countMissingAmounts(lines)
+  if (missingCount === lines.length) {
+    return (
+      <p className="budget-overview-sentence">
+        Les postes {prefixWithDe(name)} n'ont pas encore de montant : la feuille
+        les imprimera avec des cases à remplir à la main.
       </p>
     )
   }
@@ -66,6 +78,11 @@ export function BudgetOverview({ period, lines }: BudgetOverviewProps) {
       >
         {sentence}
       </p>
+      {missingCount > 0 && (
+        <p className="budget-overview-note">
+          Sans compter {plural(missingCount, "poste", "postes")} sans montant.
+        </p>
+      )}
       <Table label={`Bilan ${prefixWithDe(name)}`}>
         <thead>
           <tr>

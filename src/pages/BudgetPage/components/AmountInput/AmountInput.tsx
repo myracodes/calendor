@@ -13,7 +13,8 @@ interface AmountInputProps {
 }
 
 /**
- * Champ d'un montant en euros, suivi d'un « € » fixe. En texte plutôt qu'en
+ * Champ d'un montant en euros, suivi d'un « € » fixe, qu'on peut laisser vide
+ * (montant pas encore connu, à remplir plus tard). En texte plutôt qu'en
  * nombre : un champ nombre refuse « 12,50 » sans le dire dans certains
  * navigateurs, et ses flèches avancent d'un centime. Un texte qui n'est pas un
  * montant est signalé dès la saisie.
@@ -30,12 +31,15 @@ export function AmountInput({
       <input
         ref={ref}
         type="text"
+        // Taille small : le champ ne sert que dans les lignes des tableaux du
+        // budget, à côté des boutons-icônes small.
+        className="input--small"
         inputMode="decimal"
         autoComplete="off"
         form={form}
         aria-label={label}
         aria-invalid={isInvalidAmount(value)}
-        placeholder="0,00"
+        placeholder="facultatif"
         value={value}
         onChange={e => onChange(e.target.value)}
       />

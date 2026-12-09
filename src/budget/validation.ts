@@ -1,5 +1,5 @@
 import type { Month } from "../constants/months"
-import { parseAmount } from "./amount"
+import { parseOptionalAmount } from "./amount"
 import { categoryInfo } from "./categories"
 import { normalizeMonths } from "./months"
 import type { BudgetCategory, BudgetLine, BudgetLineDraft } from "./types"
@@ -8,22 +8,23 @@ import type { BudgetCategory, BudgetLine, BudgetLineDraft } from "./types"
 export interface BudgetLineValues {
   category: BudgetCategory
   label: string
-  amount: number
+  /** null = pas encore connu. */
+  amount: number | null
   /** null = chaque mois. */
   months: Month[] | null
 }
 
 /**
  * Les valeurs de la saisie, ou null s'il manque le libellé, si le montant
- * n'est pas valide, ou si aucun mois n'est coché pour un poste qui ne tombe
- * que certains mois.
+ * tapé n'est pas valide (il peut rester vide), ou si aucun mois n'est coché
+ * pour un poste qui ne tombe que certains mois.
  */
 export function parseBudgetLineDraft(
   draft: BudgetLineDraft,
 ): BudgetLineValues | null {
   const label = draft.label.trim()
-  const amount = parseAmount(draft.amount)
-  if (label === "" || amount === null) return null
+  const amount = parseOptionalAmount(draft.amount)
+  if (label === "" || Number.isNaN(amount)) return null
   if (!draft.everyMonth && draft.months.length === 0) return null
   const months = draft.everyMonth ? null : normalizeMonths(draft.months)
   return { category: draft.category, label, amount, months }

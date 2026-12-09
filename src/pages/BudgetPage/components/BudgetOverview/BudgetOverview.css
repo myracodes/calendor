@@ -11,6 +11,13 @@
   color: var(--ink);
 }
 
+/* « Sans compter 2 postes sans montant », collé sous la phrase */
+.budget-overview-note {
+  margin: -0.5rem 0 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+
 /* Couleurs d'état, à 7:1 au moins sur --surface (voir index.css) */
 .budget-overview-sentence--positive {
   color: var(--success);

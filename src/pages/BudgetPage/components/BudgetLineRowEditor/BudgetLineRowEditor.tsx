@@ -54,6 +54,7 @@ export function BudgetLineRowEditor({
             type="submit"
             icon={checkIcon}
             label={`Enregistrer « ${line.label} »`}
+            size="small"
             busy={busy}
             disabled={!canSave}
           />

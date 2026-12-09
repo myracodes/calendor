@@ -41,7 +41,7 @@ interface BudgetDocumentProps {
 
 /**
  * Feuille de budget d'un mois, à imprimer : une table par rubrique (revenus,
- * dépenses fixes, dépenses variables, épargne) avec le prévu de chaque poste et
+ * dépenses fixes, dépenses variables, épargne et investissements) avec le prévu de chaque poste et
  * une colonne « Réel » à remplir à la main, puis le bilan, le tout sur une page
  * tant que les postes y tiennent. Ne dépend que des lignes reçues : elle se
  * génère aussi sans base de données.

@@ -152,11 +152,13 @@ select {
     box-shadow 0.15s ease;
 }
 
-/* Champ de taille small : même hauteur qu'un bouton-icône small, à côté duquel il
-   se pose. Sélecteur repris de la règle ci-dessus pour l'emporter sur elle. */
+/* Champ ou liste de taille small : même hauteur qu'un bouton-icône small, à
+   côté duquel il se pose. Sélecteur repris de la règle ci-dessus pour
+   l'emporter sur elle. */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
   [type="color"]
-).input--small {
+).input--small,
+select.input--small {
   height: var(--control-h-small);
   padding: 0 0.5rem;
 }

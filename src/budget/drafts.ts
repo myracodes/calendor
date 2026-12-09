@@ -26,8 +26,9 @@ export function toDraft(line: BudgetLine): BudgetLineDraft {
     id: line.id,
     category: line.category,
     label: line.label,
-    // « 12,50 » : la virgule française, comme on le taperait.
-    amount: line.amount.toFixed(2).replace(".", ","),
+    // « 12,50 » : la virgule française, comme on le taperait ; vide si le montant n'est pas encore connu.
+    amount:
+      line.amount === null ? "" : line.amount.toFixed(2).replace(".", ","),
     everyMonth: line.months === null,
     months: line.months ?? [],
   }

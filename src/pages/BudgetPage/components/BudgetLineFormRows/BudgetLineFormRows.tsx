@@ -16,15 +16,15 @@ interface BudgetLineFormRowsProps {
   /** Exemple de libellé, pour la ligne d'ajout. */
   labelPlaceholder?: string
   labelRef?: Ref<HTMLInputElement>
-  amountRef?: Ref<HTMLInputElement>
   /** Le <form> et ses boutons, dans la dernière cellule. */
   actions: ReactNode
 }
 
 /**
  * Les champs d'un poste dans le tableau de sa rubrique, un par colonne : le
- * libellé, la fréquence, le montant, puis les boutons. « Certains mois »
- * ouvre en dessous une ligne avec une case par mois.
+ * libellé, la fréquence, le montant, puis les boutons. Champs en taille small,
+ * comme les boutons-icônes de la page. « Certains mois » ouvre en dessous une
+ * ligne avec une case par mois.
  */
 export function BudgetLineFormRows({
   draft,
@@ -33,7 +33,6 @@ export function BudgetLineFormRows({
   subject,
   labelPlaceholder,
   labelRef,
-  amountRef,
   actions,
 }: BudgetLineFormRowsProps) {
   function toggleMonth(month: Month, checked: boolean) {
@@ -54,6 +53,7 @@ export function BudgetLineFormRows({
           <input
             ref={labelRef}
             type="text"
+            className="input--small"
             form={formId}
             aria-label={`Libellé ${subject}`}
             placeholder={labelPlaceholder}
@@ -63,6 +63,7 @@ export function BudgetLineFormRows({
         </td>
         <td>
           <select
+            className="input--small"
             form={formId}
             aria-label={`Fréquence ${subject}`}
             value={draft.everyMonth ? "every" : "some"}
@@ -76,7 +77,6 @@ export function BudgetLineFormRows({
         </td>
         <td className="table-cell-number">
           <AmountInput
-            ref={amountRef}
             form={formId}
             label={`Montant ${subject}`}
             value={draft.amount}

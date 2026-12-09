@@ -1,7 +1,7 @@
 import { View } from "@react-pdf/renderer"
 import { formatAmount } from "../../budget/amount"
 import type { BudgetCategoryInfo } from "../../budget/categories"
-import { categoryTotal } from "../../budget/totals"
+import { categoryTotal, isTotalComplete } from "../../budget/totals"
 import type { BudgetLine } from "../../budget/types"
 import { BudgetTableHeader } from "./BudgetTableHeader"
 import { BudgetTableRow } from "./BudgetTableRow"
@@ -17,8 +17,9 @@ interface BudgetCategoryTableProps {
 
 /**
  * Le tableau d'une rubrique : ses postes avec leur montant prévu, des lignes
- * vierges pour en ajouter à la main, puis le total prévu. La
- * colonne « Réel » reste vide, à remplir au fil du mois.
+ * vierges pour en ajouter à la main, puis le total prévu. Un montant pas
+ * encore connu laisse sa case vide, et le total aussi : un total partiel
+ * tromperait. La colonne « Réel » reste vide, à remplir au fil du mois.
  */
 export function BudgetCategoryTable({
   category,
@@ -37,7 +38,7 @@ export function BudgetCategoryTable({
         <BudgetTableRow
           key={line.id}
           label={line.label}
-          planned={formatAmount(line.amount)}
+          planned={line.amount === null ? "" : formatAmount(line.amount)}
         />
       ))}
       {Array.from({ length: blankRowCount }, (_, i) => (
@@ -46,7 +47,7 @@ export function BudgetCategoryTable({
       ))}
       <BudgetTableRow
         label="Total"
-        planned={lines.length === 0 ? "" : formatAmount(total)}
+        planned={isTotalComplete(lines) ? formatAmount(total) : ""}
         style={TABLE_STYLES.totalRow}
       />
     </View>

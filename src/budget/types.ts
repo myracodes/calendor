@@ -1,6 +1,6 @@
 import type { Month } from "../constants/months"
 
-/** Rubrique de la feuille de budget : revenus, dépenses fixes, dépenses variables ou épargne. */
+/** Rubrique de la feuille de budget : revenus, dépenses fixes, dépenses variables, ou épargne et investissements. */
 export type BudgetCategory = "income" | "fixed" | "variable" | "savings"
 
 /** Un poste du budget (« Loyer : 850 € ») : une ligne de sa rubrique, pour chaque mois où il tombe. */
@@ -8,8 +8,11 @@ export interface BudgetLine {
   id: string
   category: BudgetCategory
   label: string
-  /** Montant prévu chaque mois où le poste tombe, en euros au centime près. */
-  amount: number
+  /**
+   * Montant prévu chaque mois où le poste tombe, en euros au centime près ;
+   * null tant qu'il n'est pas connu (sur la feuille, la case reste à remplir).
+   */
+  amount: number | null
   /**
    * Mois où le poste tombe, du premier au dernier de l'année : un seul pour
    * un rattrapage annuel, plusieurs pour un paiement étalé (taxe foncière de
@@ -25,7 +28,7 @@ export interface BudgetLineDraft {
   id: string | null
   category: BudgetCategory
   label: string
-  /** Montant tel que saisi (« 850 », « 12,99 »), converti en euros à l'enregistrement. */
+  /** Montant tel que saisi (« 850 », « 12,99 »), converti en euros à l'enregistrement ; vide = pas encore connu. */
   amount: string
   /** Vrai : le poste tombe chaque mois, `months` est ignoré. */
   everyMonth: boolean

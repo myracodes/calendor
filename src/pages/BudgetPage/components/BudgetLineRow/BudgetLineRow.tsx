@@ -40,13 +40,24 @@ export function BudgetLineRow({
           )}
         </span>
       </td>
-      <td className="table-cell-number">{formatAmount(line.amount)}</td>
+      <td className="table-cell-number">
+        {line.amount === null ? (
+          // Un tiret à l'écran, des mots pour les lecteurs d'écran.
+          <>
+            <span aria-hidden="true">—</span>
+            <span className="sr-only">Montant à remplir</span>
+          </>
+        ) : (
+          formatAmount(line.amount)
+        )}
+      </td>
       <td>
         <div className="table-actions">
           <IconButton
             icon={pencilIcon}
             label={`Modifier « ${line.label} »`}
             variant="secondary"
+            size="small"
             busy={busy}
             onClick={onEdit}
           />
@@ -54,6 +65,7 @@ export function BudgetLineRow({
             icon={trashIcon}
             label={`Supprimer « ${line.label} »`}
             variant="secondary"
+            size="small"
             busy={busy}
             onClick={onDelete}
           />

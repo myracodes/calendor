@@ -23,6 +23,15 @@ export function isInvalidAmount(text: string): boolean {
   return text.trim() !== "" && parseAmount(text) === null
 }
 
+/**
+ * Le montant d'un champ facultatif : null s'il est vide (montant pas encore
+ * connu), NaN si le texte n'est pas un montant.
+ */
+export function parseOptionalAmount(text: string): number | null {
+  if (text.trim() === "") return null
+  return parseAmount(text) ?? Number.NaN
+}
+
 const EUROS = new Intl.NumberFormat("fr-FR", {
   style: "currency",
   currency: "EUR",

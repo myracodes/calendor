@@ -1,7 +1,12 @@
 import { View } from "@react-pdf/renderer"
 import { formatAmount } from "../../budget/amount"
 import { BUDGET_CATEGORIES } from "../../budget/categories"
-import { balance, categoryTotal, linesOf } from "../../budget/totals"
+import {
+  balance,
+  categoryTotal,
+  isTotalComplete,
+  linesOf,
+} from "../../budget/totals"
 import type { BudgetLine } from "../../budget/types"
 import { BudgetTableHeader } from "./BudgetTableHeader"
 import { BudgetTableRow } from "./BudgetTableRow"
@@ -9,8 +14,9 @@ import { TABLE_STYLES } from "./budgetTheme"
 
 /**
  * Le bilan du mois : le total de chaque rubrique, puis le solde (revenus
- * moins dépenses et épargne). Les montants prévus ne sont imprimés que pour
- * les rubriques qui ont des postes ; la colonne « Réel » reste à remplir.
+ * moins dépenses, épargne et investissements). Un total n'est imprimé que si
+ * tous ses postes ont un montant : sinon, il se calcule à la main, comme la
+ * colonne « Réel ».
  */
 export function BudgetSummaryTable({ lines }: { lines: BudgetLine[] }) {
   return (
@@ -24,15 +30,15 @@ export function BudgetSummaryTable({ lines }: { lines: BudgetLine[] }) {
           key={category.id}
           label={category.label}
           planned={
-            linesOf(lines, category.id).length === 0
-              ? ""
-              : formatAmount(categoryTotal(lines, category.id))
+            isTotalComplete(linesOf(lines, category.id))
+              ? formatAmount(categoryTotal(lines, category.id))
+              : ""
           }
         />
       ))}
       <BudgetTableRow
         label="Solde"
-        planned={lines.length === 0 ? "" : formatAmount(balance(lines))}
+        planned={isTotalComplete(lines) ? formatAmount(balance(lines)) : ""}
         style={TABLE_STYLES.totalRow}
       />
     </View>

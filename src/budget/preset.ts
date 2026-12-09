@@ -61,6 +61,8 @@ export const BUDGET_PRESET: Record<BudgetCategory, BudgetSuggestion[]> = {
   savings: [
     { label: "Livret A" },
     { label: "Épargne de précaution" },
+    { label: "Assurance vie" },
+    { label: "PEA" },
     { label: "Provision vacances" },
     { label: "Provision impôts et rattrapages" },
   ],

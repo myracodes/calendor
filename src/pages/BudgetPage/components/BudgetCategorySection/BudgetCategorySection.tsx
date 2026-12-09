@@ -8,12 +8,15 @@ import { remainingSuggestions } from "../../../../budget/suggestions"
 import { categoryTotal, linesOf } from "../../../../budget/totals"
 import type { BudgetPeriod } from "../../../../budget/types"
 import type { BudgetLines } from "../../../../budget/useBudgetLines"
+import { isDraftComplete } from "../../../../budget/validation"
 import { Accordion } from "../../../../shared/Accordion/Accordion"
 import type { useToast } from "../../../../shared/Toast/useToast"
+import { useInlineAction } from "../../../../shared/useInlineAction"
 import { BudgetLineAddRows } from "../BudgetLineAddRows/BudgetLineAddRows"
 import { BudgetLinesTable } from "../BudgetLinesTable/BudgetLinesTable"
 import { BudgetSuggestions } from "../BudgetSuggestions/BudgetSuggestions"
 import "./BudgetCategorySection.css"
+import { useAddBudgetLine } from "./useAddBudgetLine"
 
 interface BudgetCategorySectionProps {
   category: BudgetCategoryInfo
@@ -26,7 +29,8 @@ interface BudgetCategorySectionProps {
 /**
  * Une rubrique du budget, repliable, avec un liseré de la couleur de son
  * bandeau sur la feuille : ses postes et leur ligne d'ajout, puis les
- * suggestions du preset. Le titre donne le total du mois affiché.
+ * suggestions du preset, qui créent le poste d'un clic (sans montant, à
+ * remplir plus tard). Le titre donne le total du mois affiché.
  */
 export function BudgetCategorySection({
   category,
@@ -36,22 +40,30 @@ export function BudgetCategorySection({
 }: BudgetCategorySectionProps) {
   const [newDraft, setNewDraft] = useState(() => emptyDraft(category.id))
   const labelRef = useRef<HTMLInputElement>(null)
-  const amountRef = useRef<HTMLInputElement>(null)
+  const addLine = useAddBudgetLine(category, budget, showToast)
+  // Ajout depuis une suggestion : ses liens sont désactivés le temps de l'enregistrement.
+  const suggestionAction = useInlineAction(showToast)
   const lines = linesOf(budget.lines, category.id)
   const total = categoryTotal(
     linesForMonth(budget.lines, period.month),
     category.id,
   )
 
-  // Le libellé (et les mois d'un poste ponctuel) viennent de la suggestion :
-  // il ne reste qu'à taper le montant.
   function pickSuggestion(suggestion: BudgetSuggestion) {
-    setNewDraft({
+    const draft = {
       ...emptyDraft(category.id, suggestion.months ?? null),
       label: suggestion.label,
-      amount: newDraft.amount,
+    }
+    // Mois à choisir (un rattrapage dont le mois varie) : le poste ne peut
+    // pas s'enregistrer tel quel, la suggestion remplit la ligne d'ajout.
+    if (!isDraftComplete(draft)) {
+      setNewDraft(draft)
+      labelRef.current?.focus()
+      return
+    }
+    suggestionAction.run(async () => {
+      await addLine(draft)
     })
-    amountRef.current?.focus()
   }
 
   return (
@@ -73,14 +85,14 @@ export function BudgetCategorySection({
                 draft={newDraft}
                 onChange={setNewDraft}
                 labelRef={labelRef}
-                amountRef={amountRef}
-                budget={budget}
+                onAdd={addLine}
                 showToast={showToast}
               />
             }
           />
           <BudgetSuggestions
             suggestions={remainingSuggestions(category.id, budget.lines)}
+            busy={suggestionAction.busy}
             onPick={pickSuggestion}
           />
         </div>
