@@ -8,6 +8,7 @@
 // GitHub (voir .github/workflows/deploy.yml).
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js"
+import { fetchWithClockSkewRetry } from "./fetchWithClockSkewRetry"
 
 const url = import.meta.env.VITE_SUPABASE_URL
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
@@ -22,7 +23,9 @@ export const isSupabaseConfigured = Boolean(url) && Boolean(anonKey)
 
 /** Le client Supabase, ou null tant que le projet n'est pas configuré. */
 export const supabase: SupabaseClient | null = isSupabaseConfigured
-  ? createClient(url as string, anonKey as string)
+  ? createClient(url as string, anonKey as string, {
+      global: { fetch: fetchWithClockSkewRetry },
+    })
   : null
 
 /** Le client, pour le code qui ne s'exécute que derrière le verrou (écran de connexion…). */
