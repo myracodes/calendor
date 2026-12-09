@@ -35,14 +35,16 @@
   margin-bottom: 1.5rem;
 }
 
-/* Titre de l'app et bouton de déconnexion sur une même ligne, soulignée
-   par la bande arc-en-ciel sur toute la largeur : la déconnexion reste ainsi
-   à l'écart des onglets des pages, en dessous. */
+/* Titre de l'app et zone du compte (réglages, déconnexion) sur une même
+   ligne, soulignée par la bande arc-en-ciel sur toute la largeur : le compte
+   reste ainsi à l'écart des onglets des pages, en dessous. Sur petit écran,
+   la zone du compte passe sous le titre plutôt que de déborder. */
 .app-title-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.5rem 1rem;
   padding-bottom: 0.6rem;
   border-bottom: 0.4rem solid transparent;
   border-image: var(--gradient-rainbow) 1;

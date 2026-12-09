@@ -1,6 +1,6 @@
 import { useState } from "react"
-import eyeOffIcon from "../../../../assets/icons/eye-off.svg"
-import eyeIcon from "../../../../assets/icons/eye.svg"
+import eyeOffIcon from "../../assets/icons/eye-off.svg"
+import eyeIcon from "../../assets/icons/eye.svg"
 import "./PasswordInput.css"
 
 /**

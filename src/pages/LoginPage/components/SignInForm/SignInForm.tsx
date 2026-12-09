@@ -1,11 +1,12 @@
 import { type SubmitEvent, useState } from "react"
+import { sendPasswordResetLink } from "../../../../auth/passwordResetLink"
 import { useAuth } from "../../../../auth/useAuth"
+import { PasswordInput } from "../../../../shared/PasswordInput/PasswordInput"
 import { requireSupabase } from "../../../../supabase/client"
-import { PasswordInput } from "../PasswordInput/PasswordInput"
 import "./SignInForm.css"
 
 const INVALID_LINK_ERROR =
-  "Ce lien a expiré ou a déjà servi : demande-en un nouveau avec « Mot de passe oublié ? »."
+  "Ce lien a expiré ou a déjà servi : demande-en un nouveau avec « Mot de passe oublié ? »."
 
 /** Action en cours : désactive les deux boutons, et change le libellé de celui qui a été cliqué. */
 type PendingAction = "signIn" | "resetLink"
@@ -35,7 +36,7 @@ export function SignInForm() {
         await requireSupabase().auth.signInWithPassword({ email, password })
       if (signInError) {
         // Message générique : ne pas révéler si l'email existe ou non.
-        setError("Connexion impossible : vérifie l'email et le mot de passe.")
+        setError("Connexion impossible : vérifie l'email et le mot de passe.")
       }
       // En cas de succès, AuthProvider reçoit la session et l'app s'affiche.
     } finally {
@@ -48,29 +49,20 @@ export function SignInForm() {
     setNotice(null)
     if (email.trim() === "") {
       setError(
-        "Renseigne d'abord ton email, puis clique à nouveau sur « Mot de passe oublié ? ».",
+        "Renseigne d'abord ton email, puis clique à nouveau sur « Mot de passe oublié ? ».",
       )
       return
     }
     setPending("resetLink")
     try {
-      const { error: resetError } =
-        await requireSupabase().auth.resetPasswordForEmail(email, {
-          // Le lien de l'email ramène sur l'app qui l'a demandé (en local ou en
-          // ligne) si cette adresse est autorisée dans Supabase, sinon sur
-          // l'adresse du site (docs/ADD_USER.md).
-          redirectTo: new URL(import.meta.env.BASE_URL, window.location.origin)
-            .href,
-        })
-      if (resetError) {
-        setError(resetLinkErrorMessage(resetError.code))
-        return
-      }
+      await sendPasswordResetLink(email)
       // Même message qu'un compte existe ou non pour cet email : ne pas
       // révéler lesquels existent.
       setNotice(
         "Si un compte existe pour cet email, un lien pour choisir un nouveau mot de passe vient d'y être envoyé.",
       )
+    } catch (caught) {
+      setError((caught as Error).message)
     } finally {
       setPending(null)
     }
@@ -109,20 +101,9 @@ export function SignInForm() {
           disabled={pending !== null}
           onClick={sendResetLink}
         >
-          {pending === "resetLink" ? "Envoi du lien…" : "Mot de passe oublié ?"}
+          {pending === "resetLink" ? "Envoi du lien…" : "Mot de passe oublié ?"}
         </button>
       </form>
     </>
   )
-}
-
-/** Message d'échec de l'envoi du lien, sans dire si l'email a un compte. */
-function resetLinkErrorMessage(code: string | undefined): string {
-  if (
-    code === "over_email_send_rate_limit" ||
-    code === "over_request_rate_limit"
-  ) {
-    return "Trop d'emails demandés récemment : réessaie un peu plus tard."
-  }
-  return "L'email n'a pas pu être envoyé : vérifie l'adresse, ou réessaie plus tard."
 }

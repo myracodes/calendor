@@ -21,11 +21,13 @@ import { PaperFactoryPage } from "./pages/PaperFactoryPage/PaperFactoryPage"
 import { PlanningPage } from "./pages/PlanningPage/PlanningPage"
 import { RecommendationsPage } from "./pages/RecommendationsPage/RecommendationsPage"
 import { SeriesPage } from "./pages/SeriesPage/SeriesPage"
+import { SettingsPage } from "./pages/SettingsPage/SettingsPage"
 import { WeightPage } from "./pages/WeightPage/WeightPage"
+import { AccountMenu } from "./shared/AccountMenu/AccountMenu"
 import { LastPageRedirect, LastPageTracker } from "./shared/LastPage/LastPage"
-import { LogoutButton } from "./shared/LogoutButton/LogoutButton"
 import { Navbar } from "./shared/Navbar/Navbar"
 import { RestrictedRoute } from "./shared/RestrictedRoute/RestrictedRoute"
+import { SETTINGS_PATH } from "./settings/settingsPath"
 import { useAccountKeySequence } from "./shortcuts/useAccountKeySequence"
 import { useKeySequence } from "./shortcuts/useKeySequence"
 import { isSupabaseConfigured } from "./supabase/client"
@@ -80,7 +82,7 @@ function AppContent() {
                 Calendor
               </Link>
             </h1>
-            <LogoutButton />
+            <AccountMenu />
           </div>
           <Navbar
             showSecretLinks={secretPagesUnlocked}
@@ -116,6 +118,7 @@ function AppContent() {
           <Route path="/recommendations" element={<RecommendationsPage />} />
           <Route path="/gift-ideas" element={<GiftIdeasPage />} />
           <Route path="/keyboard" element={<KeyboardPage />} />
+          <Route path={SETTINGS_PATH} element={<SettingsPage />} />
           {/* Encore verrouillée (adresse tapée à la main, ou rechargement sur
               la page) : retour à l'accueil. */}
           <Route

@@ -1,7 +1,7 @@
 import { type SubmitEvent, useState } from "react"
+import { saveNewPassword } from "../../../../auth/password"
 import { useAuth } from "../../../../auth/useAuth"
-import { requireSupabase } from "../../../../supabase/client"
-import { PasswordInput } from "../PasswordInput/PasswordInput"
+import { PasswordInput } from "../../../../shared/PasswordInput/PasswordInput"
 
 /**
  * Choix du nouveau mot de passe, après un clic sur le lien de réinitialisation
@@ -19,14 +19,10 @@ export function NewPasswordForm({ accountEmail }: { accountEmail: string }) {
     setSubmitting(true)
     setError(null)
     try {
-      const { error: updateError } = await requireSupabase().auth.updateUser({
-        password,
-      })
-      if (updateError) {
-        setError(newPasswordErrorMessage(updateError.code))
-        return
-      }
+      await saveNewPassword(password)
       finishPasswordRecovery()
+    } catch (caught) {
+      setError((caught as Error).message)
     } finally {
       setSubmitting(false)
     }
@@ -62,15 +58,4 @@ export function NewPasswordForm({ accountEmail }: { accountEmail: string }) {
       </form>
     </>
   )
-}
-
-function newPasswordErrorMessage(code: string | undefined): string {
-  switch (code) {
-    case "same_password":
-      return "C'est déjà le mot de passe actuel : choisis-en un autre."
-    case "weak_password":
-      return "Mot de passe trop faible : choisis-en un plus long."
-    default:
-      return "Le mot de passe n'a pas pu être enregistré : réessaie."
-  }
 }

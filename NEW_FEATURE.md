@@ -18,6 +18,8 @@ Il complète [AGENTS.md](AGENTS.md) (règles générales, toujours applicables) 
 3. Ajouter le lien dans le tableau `NAV_LINKS` de `src/shared/Navbar/Navbar.tsx` — libellé en français, tel qu'affiché.
 4. Page réservée à certains comptes (ex. CV) : ajouter son identifiant à `RESTRICTED_PAGE` (`src/pageAccess/restrictedPages.ts`) et à la contrainte check de `supabase/page_access.sql`, poser `restrictedPage` sur son lien de `NAV_LINKS`, et envelopper sa route dans `RestrictedRoute`. Ses données en base se protègent aussi côté Supabase : une policy qui vérifie la ligne de `page_access` (modèle : `supabase/cv_contact.sql`), car l'interface seule ne protège rien.
 
+Un réglage propre au compte (et non à une feature) ne crée pas de page : il va dans Réglages (`SettingsPage`, chemin `SETTINGS_PATH`), hors navbar, ouverte par le nom de la personne connectée dans l'en-tête (`AccountMenu`).
+
 ## 2. Composants
 
 - Composant propre à la page → `src/pages/<Nom>Page/components/<Composant>/<Composant>.tsx` (+ son `.css` à côté si besoin).
@@ -35,12 +37,14 @@ Il complète [AGENTS.md](AGENTS.md) (règles générales, toujours applicables) 
   - `Tag` : petite étiquette d'état à côté d'un libellé (« En cours »), `variantColor` obligatoire : `mint` (en cours), `sun` (en attente), `neutral` (fini).
   - `Alert` : bandeau fixe dans la page, pour un état qui dure (base non configurée, échec de chargement, mode dev). `variantColor="danger"` quand quelque chose ne marche pas, `"warning"` quand la page marche en mode dégradé (données gardées en mémoire, non enregistrées).
   - `Toast` : notification flottante en bas de l'écran, en retour d'une action ponctuelle (`variant` : `success`, `info`, `error`). Fermée par la croix ou au bout de `duration` ms (5 s par défaut, `null` pour la garder). S'utilise via le hook `useToast` (`const { toast, showToast } = useToast()`, puis `{toast}` n'importe où dans le rendu) ; un 3e argument optionnel ajoute un bouton d'action, typiquement `{ label: "Annuler", onClick }` pour défaire l'action. Ne pas hésiter à confirmer les actions par un toast, Myriam apprécie le retour (enregistrement, ajout, épisode marqué vu…) ; et proposer « Annuler » dans le toast plutôt qu'un bouton d'annulation permanent quand l'action se défait facilement. Seule exception : pas de toast quand le résultat s'impose de lui-même (téléchargement d'un PDF, case cochée). Un échec de génération de PDF s'affiche avec `PDF_ERROR_MESSAGE` de `downloadPdf.ts`.
+  - `PasswordInput` : champ mot de passe avec un bouton œil pour afficher la saisie. `autoComplete` `current-password` (mot de passe actuel) ou `new-password` (le gestionnaire de mots de passe propose alors de l'enregistrer). Formulaire qui change un mot de passe : un champ caché `autoComplete="username"` portant l'email dit au gestionnaire à quel compte l'associer.
   - `IllustrationSection` : choix de l'image d'illustration d'un PDF ; la case « Afficher une image de fond » n'apparaît que si la page fournit `onShowBackgroundChange`.
   - `usePersistentState` : état persisté dans `localStorage` (clé préfixée par la feature : `"cv.title"`).
 - Helpers partagés, avant d'en réécrire un :
   - `src/dates.ts` : `todayIso` (la date du jour en « aaaa-mm-jj » dans le fuseau local, valeur par défaut d'un champ date), `monthOf` (le mois d'une `Date`, typé `Month`), `addDays`, `dayNumber` / `dayFromNumber` (écart en jours), `weekdayOfIso`, noms de mois et de jours tirés d'`Intl` (locale en paramètre, français par défaut).
   - `src/french.ts` : `plural` (« 3 livres ») et `prefixWithDe` (« de Maman » / « d'Alice »).
   - `src/pdf/shared/paint.ts` : lignes pointillées d'un PDF, à écart fixe (`paintDottedLines`) ou en nombre fixe réparti sur la hauteur (`paintDottedLineCount`).
+  - `src/auth/` : `accountLabel` (nom affiché de la personne connectée, à défaut son email), `sendPasswordResetLink` (lien de réinitialisation par email), `changePassword` (vérifie l'actuel, puis enregistre le nouveau).
   - `src/colors.ts` : couleurs des PDF (qui ne lisent pas les variables CSS), dont les pastels de l'app sous leur nom de token (`CELADON`, `SKY_BLUE`…).
 - Si un élément d'une page existante doit servir ailleurs, l'extraire vers `src/shared/` et faire utiliser la version partagée par la page d'origine (ex. `Tabs`, extrait de `TemplateTabs` des calendriers) plutôt que dupliquer le style.
 
@@ -59,6 +63,7 @@ Il complète [AGENTS.md](AGENTS.md) (règles générales, toujours applicables) 
 - Où stocker :
   - préférence d'affichage ou brouillon propre à un appareil → `localStorage` via `usePersistentState` ;
   - données à retrouver sur tous les appareils, ou sensibles (le repo et le site sont publics) → Supabase.
+- Donnée de profil d'un compte (nom d'utilisatrice) : dans ses métadonnées Supabase (`auth.updateUser({ data })`, relues dans `session.user.user_metadata`), sans table. Le compte peut les écrire lui-même : elles ne servent jamais à décider d'un accès. Modèle : `src/auth/displayName.ts`.
 
 ### Base de données (Supabase)
 
@@ -89,6 +94,7 @@ Il complète [AGENTS.md](AGENTS.md) (règles générales, toujours applicables) 
 - Toast d'une page qui ouvre une `<dialog>` : le rendre dans la fenêtre tant qu'elle est ouverte, sinon il passe sous le fond grisé, hors d'atteinte.
 - Glisser-déposer : en pointer events plutôt qu'en drag and drop HTML (absent au doigt). Au doigt, appui long avant de prendre l'élément pour laisser défiler la page, puis `touchmove` empêché ; ignorer le clic qui suit le lâcher. Modèle : `useTaskDrag` du planning.
 - Bouton qui ne doit pas prendre le focus d'une zone de texte (clavier virtuel) : `preventDefault` au `mousedown`. Après un remplacement de la valeur d'une zone de texte, React renvoie le curseur à la fin : le replacer dans un `useLayoutEffect`.
+- Changement sensible du compte (mot de passe) : revérifier le mot de passe actuel par `signInWithPassword` avant `updateUser`. Le paramètre `current_password` d'`updateUser` n'est contrôlé que si l'option correspondante est activée dans Supabase. Modèle : `changePassword` (`src/auth/password.ts`).
 - Page qui affiche l'heure ou « aujourd'hui » : une seule horloge `useNow` pour toute la page, qui la fait aussi passer au jour suivant à minuit.
 - API externe appelée depuis le navigateur : publique et sans clé (le site est public). Une requête par élément pour qu'une erreur reste locale à sa ligne, et la mention de la source si la licence la demande (Open-Meteo, CC BY 4.0).
 - PDF (react-pdf) :

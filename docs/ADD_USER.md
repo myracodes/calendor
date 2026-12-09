@@ -12,6 +12,14 @@ Calendor n'a pas d'inscription : les comptes se créent à la main dans le dashb
 
 Elle se connecte ensuite sur le site avec ces identifiants.
 
+## Réglages du compte
+
+Une fois connectée, son nom dans l'en-tête (son email tant qu'elle n'a pas choisi de nom) ouvre la page **Réglages**, où elle peut :
+
+- choisir son nom d'utilisatrice, affiché dans l'en-tête. Il est rangé dans les métadonnées du compte (`raw_user_meta_data.display_name` d'`auth.users`), pas dans une table ;
+- changer son mot de passe (l'actuel, puis le nouveau) ;
+- s'il est oublié, recevoir à l'email du compte le lien de réinitialisation décrit ci-dessous.
+
 ## Mot de passe oublié
 
 Sur l'écran de connexion : saisir l'email, puis **Mot de passe oublié ?**. Supabase envoie un lien qui ouvre l'app sur l'écran **Nouveau mot de passe** ; une fois le mot de passe enregistré, l'app s'ouvre. Le lien ne sert qu'une fois et expire au bout d'une heure : passé ce délai, l'écran de connexion le signale, il suffit d'en redemander un.

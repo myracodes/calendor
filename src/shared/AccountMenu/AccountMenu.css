@@ -1,0 +1,68 @@
+/* La zone du compte : collée au bord droit, y compris quand elle passe sous
+   le titre de l'app sur petit écran. */
+.account-menu {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  margin-left: auto;
+}
+
+/* Lien des réglages et bouton de déconnexion : même gabarit que les onglets
+   de la navbar, en plus discret. Texte en --ink plutôt qu'en --ink-light des
+   onglets, qui n'est qu'à 4,7:1 sur --surface (sous le seuil AAA). */
+.account-menu-item {
+  height: var(--control-h-medium);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: none;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.account-menu-item:hover {
+  transform: none;
+  box-shadow: none;
+  border-color: var(--accent);
+  filter: none;
+}
+
+.account-menu-item:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Le lien rétrécit avant le bouton de déconnexion : c'est le nom qui se tronque. */
+.account-menu-settings {
+  min-width: 0;
+}
+
+.account-menu-settings img {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+}
+
+/* Sur la page des réglages, le lien prend l'allure de l'onglet actif de la navbar. */
+.account-menu-settings[aria-current="page"] {
+  background: var(--gradient-candy);
+  border-color: transparent;
+}
+
+/* Nom tronqué au-delà de 12rem (email long, à défaut de nom d'utilisatrice). */
+.account-menu-name {
+  max-width: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account-menu-logout {
+  flex-shrink: 0;
+}
