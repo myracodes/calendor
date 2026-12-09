@@ -178,6 +178,32 @@ input[type="number"] {
   width: 6.5rem;
 }
 
+/* Champ désactivé : intérieur grisé et texte atténué, pour le distinguer d'un champ actif.
+   Le sélecteur des inputs reprend celui de la règle des champs (plus haut) pour l'emporter
+   sur sa couleur et son fond. */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not(
+  [type="color"]
+):disabled,
+select:disabled,
+textarea:disabled {
+  background: var(--disabled-bg);
+  color: var(--disabled-text);
+  /* Safari applique sa propre couleur au texte d'un champ désactivé, `color` seul n'y suffit pas. */
+  -webkit-text-fill-color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+/* Case ou bouton radio désactivé, et son libellé. */
+.checkbox-option:has(input:disabled) {
+  color: var(--disabled-text);
+  cursor: not-allowed;
+}
+
+input[type="checkbox"]:disabled,
+input[type="radio"]:disabled {
+  cursor: not-allowed;
+}
+
 textarea {
   width: 100%;
   min-height: 15rem;

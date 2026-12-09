@@ -17,7 +17,7 @@
   border: 1px solid var(--line);
   background: var(--surface);
   resize: vertical;
-  min-height: 8rem;
+  min-height: 6rem;
   transition:
     border-color 0.15s ease,
     box-shadow 0.15s ease;
@@ -31,5 +31,27 @@
 
 /* Le corps du courrier mérite plus de place que les blocs de coordonnées. */
 .courrier-field .courrier-corps {
-  min-height: 18rem;
+  min-height: 28rem;
+}
+
+/* Sur grand écran, la page s'élargit pour placer l'aperçu du PDF à droite
+   du formulaire. 1100px = seuil d'affichage de l'aperçu (voir PdfPreview.css). */
+@media (min-width: 1100px) {
+  .app:has(.courrier-page) {
+    max-width: 1400px;
+  }
+
+  .courrier-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+}
+
+/* Champ date : l'interrupteur qui l'active se place à côté de son libellé, au-dessus du champ. */
+.courrier-date {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
 }

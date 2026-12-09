@@ -23,6 +23,9 @@
   --line: #e9e5f4;
   --accent: var(--periwinkle);
   --accent-strong: #8f7bd8;
+  /* Champs de formulaire désactivés : fond grisé dérivé de --ink, texte atténué. */
+  --disabled-bg: color-mix(in srgb, var(--ink) 8%, var(--surface));
+  --disabled-text: var(--ink-light);
 
   /* --- Couleurs d'état (contraste AAA ≥ 7:1 sur --paper et --surface) --- */
   --success: #166534;
