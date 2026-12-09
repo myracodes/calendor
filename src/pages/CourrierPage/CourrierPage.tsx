@@ -1,4 +1,9 @@
 import { useMemo, useState } from "react"
+import {
+  cleanCourrierFileName,
+  courrierFileName,
+  defaultCourrierFileName,
+} from "../../courrier/fileName"
 import type { CourrierSettings } from "../../courrier/types"
 import { todayIso } from "../../dates"
 import { CourrierDocument } from "../../pdf/courrier/CourrierDocument"
@@ -32,6 +37,13 @@ export function CourrierPage() {
     usePersistentState<PersistedSettings>("courrier.settings", DEFAULT_SETTINGS)
   // Pas persistée : un courrier est daté du jour où on le (re)génère.
   const [date, setDate] = useState(todayIso)
+  // Hors des réglages : le document ne s'en sert pas, la saisir ne doit donc
+  // pas régénérer l'aperçu. `null` tant qu'il n'a pas été modifié : le champ
+  // propose alors le nom tiré de l'objet, et le suit quand l'objet change.
+  const [customFileName, setCustomFileName] = usePersistentState<string | null>(
+    "courrier.fileName",
+    null,
+  )
   const [generating, setGenerating] = useState(false)
   const { toast, showToast } = useToast()
 
@@ -42,6 +54,7 @@ export function CourrierPage() {
     ...persistedSettings,
     date,
   }
+  const fileName = customFileName ?? defaultCourrierFileName(settings.objet)
 
   // Le même document sert à l'aperçu et au téléchargement. Mémoïsé : l'aperçu
   // ne se régénère que si un réglage change.
@@ -68,15 +81,15 @@ export function CourrierPage() {
       return
     setPersistedSettings(DEFAULT_SETTINGS)
     setDate(todayIso())
+    setCustomFileName(null)
   }
 
   async function generatePdf() {
     setGenerating(true)
     try {
-      const slug = settings.objet.trim().toLowerCase().replace(/\s+/g, "-")
       await downloadPdf(
         courrierDocument,
-        slug === "" ? "courrier.pdf" : `courrier-${slug}.pdf`,
+        courrierFileName(fileName, settings.objet),
       )
     } catch (error) {
       console.error(error)
@@ -198,6 +211,23 @@ export function CourrierPage() {
               Justifier le texte
             </label>
           </div>
+
+          <label className="courrier-field">
+            Nom du fichier PDF (optionnel)
+            <input
+              type="text"
+              value={fileName}
+              onChange={e => setCustomFileName(e.target.value)}
+              // Nettoyé seulement en quittant le champ, pour pouvoir taper
+              // espaces et accents. Vidé puis quitté, il repropose le nom tiré
+              // de l'objet (pas aussitôt vidé, pour pouvoir retaper un nom).
+              onBlur={() => {
+                if (customFileName === null) return
+                const cleanName = cleanCourrierFileName(customFileName)
+                setCustomFileName(cleanName === "" ? null : cleanName)
+              }}
+            />
+          </label>
         </Card>
 
         <ActionButton variant="secondary" onClick={resetSettings}>
