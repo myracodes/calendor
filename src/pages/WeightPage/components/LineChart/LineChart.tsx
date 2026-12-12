@@ -2,15 +2,19 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
+  useRef,
   useState,
 } from "react"
 import { dayNumber } from "../../../../dates"
 import type { ChartPoint } from "../../../../weight/chartPoints"
 import {
+  formatDayRange,
+  formatDecimal,
   formatDifference,
   formatFullDay,
   formatWithUnit,
 } from "../../../../weight/format"
+import { type RangeChange, rangeChange } from "../../../../weight/rangeChange"
 import { timeTicks } from "../../../../weight/timeTicks"
 import { valueAxis } from "../../../../weight/valueAxis"
 import { spreadEndLabels } from "./endLabels"
@@ -32,10 +36,11 @@ export interface ChartSeries {
   /** Les points, le plus ancien en premier (au moins un). */
   points: ChartPoint[]
   /**
-   * La toute première valeur, même hors de la période affichée : l'infobulle
-   * donne entre parenthèses l'écart avec elle (« -2,9 kg »). Absente = pas d'écart.
+   * La valeur de départ (poids à la date de comparaison, mesure du premier jour comparé),
+   * même hors de la période affichée : l'infobulle donne entre parenthèses
+   * l'écart avec elle (« -2,9 kg »). Absente = pas d'écart.
    */
-  firstValue?: ChartPoint
+  startValue?: ChartPoint
 }
 
 const CHART_HEIGHT = 260
@@ -83,6 +88,11 @@ interface LineChartProps {
   unit: string
   /** Valeur tracée en pointillés sur toute la largeur (l'objectif de poids) ; null pour aucune. */
   reference?: number | null
+  /**
+   * Le rythme par semaine sous l'écart d'une période sélectionnée, pour une
+   * courbe seule (le poids) : celui de la première courbe.
+   */
+  showWeeklyPace?: boolean
   /** Les courbes en une phrase, pour les lecteurs d'écran. */
   description: string
 }
@@ -93,7 +103,9 @@ interface LineChartProps {
  * valeur de référence en pointillés. Au survol, ou au clavier avec les
  * flèches, un repère vertical se cale sur le jour le plus proche et une
  * infobulle donne la valeur de chaque courbe ce jour-là, et son écart avec
- * la première valeur de la courbe.
+ * sa valeur de départ. Un glissé (ou Maj + flèches au clavier) sélectionne
+ * une période : la popover donne alors l'évolution de chaque courbe, de sa
+ * première à sa dernière valeur dans la période.
  */
 export function LineChart({
   series,
@@ -102,11 +114,17 @@ export function LineChart({
   end,
   unit,
   reference = null,
+  showWeeklyPace = false,
   description,
 }: LineChartProps) {
   const [frameRef, width] = useElementWidth<HTMLDivElement>()
   // Jour pointé (survol, tape, flèches du clavier) ; null = pas d'infobulle.
   const [activeDay, setActiveDay] = useState<string | null>(null)
+  // Période sélectionnée par un glissé ou par Maj + flèches ; null = aucune.
+  const [selection, setSelection] = useState<Selection | null>(null)
+  // Jour où le bouton ou le doigt a été posé, tant qu'il l'est : un glissé
+  // en cours part de là.
+  const pressedDay = useRef<string | null>(null)
 
   const plotLeft = MARGIN_LEFT
   const plotRight = Math.max(
@@ -147,6 +165,39 @@ export function LineChart({
   // Un jour pointé avant un changement de période peut ne plus être affiché.
   const shownDay =
     activeDay !== null && days.includes(activeDay) ? activeDay : null
+  // Une période sélectionnée aussi.
+  const shownSelection =
+    selection !== null &&
+    days.includes(selection.anchor) &&
+    days.includes(selection.focus)
+      ? selection
+      : null
+  const range = shownSelection === null ? null : orderedRange(shownSelection)
+
+  // L'évolution de chaque courbe sur la période sélectionnée, pour celles qui
+  // y ont au moins deux points.
+  const changes = new Map<string, RangeChange>()
+  if (range !== null) {
+    for (const line of series) {
+      const change = rangeChange(line.points, range.from, range.to)
+      if (change !== null) changes.set(line.id, change)
+    }
+  }
+  const paceChange = showWeeklyPace ? changes.get(series[0].id) : undefined
+
+  // Les jours marqués d'un repère vertical : le jour pointé, ou les deux
+  // bouts de la période.
+  let markedDays: string[] = []
+  if (range !== null) markedDays = [range.from, range.to]
+  else if (shownDay !== null) markedDays = [shownDay]
+
+  /** Vrai pour un point mis en avant : celui du jour pointé, ou un bout de l'évolution de sa courbe sur la période. */
+  function isHighlighted(line: ChartSeries, day: string): boolean {
+    const change = changes.get(line.id)
+    return (
+      day === shownDay || day === change?.start.day || day === change?.end.day
+    )
+  }
 
   const endLabels = showSeriesNames
     ? spreadEndLabels(
@@ -172,40 +223,89 @@ export function LineChart({
     return nearest
   }
 
-  function point(e: PointerEvent<SVGRectElement>) {
+  function dayAt(e: PointerEvent<SVGRectElement>): string {
     const bounds = e.currentTarget.getBoundingClientRect()
-    setActiveDay(nearestDay(plotLeft + e.clientX - bounds.left))
+    return nearestDay(plotLeft + e.clientX - bounds.left)
   }
 
-  // Au doigt, l'infobulle reste affichée après la tape : seule la souris qui
-  // quitte le graphique la ferme.
-  function leave(e: PointerEvent<SVGRectElement>) {
-    if (e.pointerType === "mouse") setActiveDay(null)
-  }
-
-  // Flèches gauche et droite : jour précédent ou suivant (en partant du
-  // dernier) ; Échap ferme l'infobulle.
-  function moveWithKeyboard(e: KeyboardEvent<HTMLDivElement>) {
-    const index = shownDay === null ? days.length : days.indexOf(shownDay)
-    if (e.key === "ArrowLeft") {
-      e.preventDefault()
-      setActiveDay(days[Math.max(index - 1, 0)])
-    } else if (e.key === "ArrowRight") {
-      e.preventDefault()
-      setActiveDay(days[Math.min(index + 1, days.length - 1)])
-    } else if (e.key === "Escape") {
+  /** Pointe la période de `anchor` à `focus`, ou le seul jour `anchor` quand ils sont confondus. */
+  function select(anchor: string, focus: string) {
+    if (anchor === focus) {
+      setSelection(null)
+      setActiveDay(anchor)
+    } else {
+      setSelection({ anchor, focus })
       setActiveDay(null)
     }
   }
 
+  function close() {
+    setActiveDay(null)
+    setSelection(null)
+  }
+
+  // Poser le bouton ou le doigt pointe un jour et ferme la période affichée.
+  // C'est aussi le début d'un éventuel glissé, suivi même hors du graphique.
+  function press(e: PointerEvent<SVGRectElement>) {
+    if (e.pointerType === "mouse" && e.button !== 0) return
+    const day = dayAt(e)
+    pressedDay.current = day
+    e.currentTarget.setPointerCapture(e.pointerId)
+    select(day, day)
+  }
+
+  // Bouton ou doigt posé, le glissé sélectionne une période. Sinon (la souris
+  // qui survole), le repère suit le pointeur, sauf quand une période est
+  // affichée : elle reste jusqu'au prochain clic.
+  function move(e: PointerEvent<SVGRectElement>) {
+    const day = dayAt(e)
+    if (pressedDay.current !== null) select(pressedDay.current, day)
+    else if (shownSelection === null) setActiveDay(day)
+  }
+
+  // Fin du glissé, ou défilement de la page au doigt : ce qui est pointé
+  // reste affiché.
+  function release() {
+    pressedDay.current = null
+  }
+
+  // Au doigt, l'infobulle reste affichée après la tape : seule la souris qui
+  // quitte le graphique la ferme, sauf si une période est affichée.
+  function leave(e: PointerEvent<SVGRectElement>) {
+    if (e.pointerType === "mouse" && shownSelection === null) {
+      setActiveDay(null)
+    }
+  }
+
+  // Flèches gauche et droite : jour précédent ou suivant (en partant du
+  // dernier) ; avec Maj, la période s'étend jusqu'à lui. Échap ferme
+  // l'infobulle ou la période.
+  function moveWithKeyboard(e: KeyboardEvent<HTMLDivElement>) {
+    if (e.key === "Escape") {
+      close()
+      return
+    }
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return
+    e.preventDefault()
+    const current = shownSelection?.focus ?? shownDay
+    const index = current === null ? days.length : days.indexOf(current)
+    const step = e.key === "ArrowLeft" ? -1 : 1
+    const day = days[Math.min(Math.max(index + step, 0), days.length - 1)]
+    if (e.shiftKey) select(shownSelection?.anchor ?? shownDay ?? day, day)
+    else select(day, day)
+  }
+
+  // L'infobulle se place au jour pointé, ou au bout de la période qu'on déplace.
+  const tooltipDay = shownSelection?.focus ?? shownDay
   // Exception à la règle "pas de CSS inline" (voir AGENTS.md) : seule la
-  // position du repère, qui dépend du jour pointé, passe par une variable CSS
+  // position de ce jour, qui dépend du pointeur, passe par une variable CSS
   // pour placer l'infobulle. Le cast est nécessaire, CSSProperties ne connaît
   // pas les variables CSS.
   const tooltipStyle =
-    shownDay === null
+    tooltipDay === null
       ? undefined
-      : ({ "--crosshair-x": `${xOf(shownDay)}px` } as CSSProperties)
+      : ({ "--crosshair-x": `${xOf(tooltipDay)}px` } as CSSProperties)
+  const tooltipClassName = `line-chart-tooltip${tooltipDay !== null && xOf(tooltipDay) > width / 2 ? " line-chart-tooltip--left" : ""}`
 
   return (
     <div className="line-chart">
@@ -215,7 +315,7 @@ export function LineChart({
         className="line-chart-frame"
         tabIndex={0}
         onKeyDown={moveWithKeyboard}
-        onBlur={() => setActiveDay(null)}
+        onBlur={close}
       >
         {width > 0 && (
           <svg
@@ -263,6 +363,16 @@ export function LineChart({
               </g>
             ))}
 
+            {range !== null && (
+              <rect
+                className="line-chart-selection"
+                x={xOf(range.from)}
+                y={plotTop}
+                width={xOf(range.to) - xOf(range.from)}
+                height={plotBottom - plotTop}
+              />
+            )}
+
             {reference !== null && (
               <line
                 className="line-chart-reference"
@@ -273,15 +383,16 @@ export function LineChart({
               />
             )}
 
-            {shownDay !== null && (
+            {markedDays.map(day => (
               <line
+                key={day}
                 className="line-chart-crosshair"
-                x1={xOf(shownDay)}
-                x2={xOf(shownDay)}
+                x1={xOf(day)}
+                x2={xOf(day)}
                 y1={plotTop}
                 y2={plotBottom}
               />
-            )}
+            ))}
 
             {series.map(line => (
               <g
@@ -297,13 +408,19 @@ export function LineChart({
                   />
                 )}
                 {line.points.map(({ day, value }) =>
-                  showDots || day === shownDay || line.points.length === 1 ? (
+                  showDots ||
+                  isHighlighted(line, day) ||
+                  line.points.length === 1 ? (
                     <circle
                       key={day}
                       className="line-chart-dot"
                       cx={xOf(day)}
                       cy={yOf(value)}
-                      r={day === shownDay ? ACTIVE_DOT_RADIUS : DOT_RADIUS}
+                      r={
+                        isHighlighted(line, day)
+                          ? ACTIVE_DOT_RADIUS
+                          : DOT_RADIUS
+                      }
                     />
                   ) : null,
                 )}
@@ -329,18 +446,17 @@ export function LineChart({
               y={plotTop}
               width={plotWidth}
               height={plotBottom - plotTop}
-              onPointerDown={point}
-              onPointerMove={point}
+              onPointerDown={press}
+              onPointerMove={move}
+              onPointerUp={release}
+              onPointerCancel={release}
               onPointerLeave={leave}
             />
           </svg>
         )}
 
         {shownDay !== null && (
-          <div
-            className={`line-chart-tooltip${xOf(shownDay) > width / 2 ? " line-chart-tooltip--left" : ""}`}
-            style={tooltipStyle}
-          >
+          <div className={tooltipClassName} style={tooltipStyle}>
             <p className="line-chart-tooltip-day">{formatFullDay(shownDay)}</p>
             <ul className="line-chart-tooltip-values">
               {series.map(line => {
@@ -354,12 +470,12 @@ export function LineChart({
                       className={`line-chart-key line-chart-series--${line.tone}`}
                     />
                     <strong>{formatValue(value)}</strong>
-                    {line.firstValue !== undefined &&
-                      line.firstValue.day !== shownDay && (
+                    {line.startValue !== undefined &&
+                      line.startValue.day !== shownDay && (
                         <span>
                           (
                           {formatDifference(
-                            value - line.firstValue.value,
+                            value - line.startValue.value,
                             unit,
                           )}
                           )
@@ -370,6 +486,46 @@ export function LineChart({
                 )
               })}
             </ul>
+          </div>
+        )}
+
+        {range !== null && (
+          <div className={tooltipClassName} style={tooltipStyle}>
+            <p className="line-chart-tooltip-day">
+              {formatDayRange(range.from, range.to)}
+            </p>
+            {changes.size === 0 ? (
+              <p className="line-chart-tooltip-note">
+                Pas assez de valeurs pour comparer.
+              </p>
+            ) : (
+              <ul className="line-chart-tooltip-values">
+                {series.map(line => {
+                  const change = changes.get(line.id)
+                  if (change === undefined) return null
+                  return (
+                    <li key={line.id} className="line-chart-tooltip-value">
+                      <span
+                        className={`line-chart-key line-chart-series--${line.tone}`}
+                      />
+                      <strong>
+                        {formatDifference(change.difference, unit)}
+                      </strong>
+                      <span>
+                        ({formatDecimal(change.start.value)} →{" "}
+                        {formatValue(change.end.value)})
+                      </span>
+                      <span>{line.label}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+            {paceChange !== undefined && (
+              <p className="line-chart-tooltip-note">
+                Soit {formatDifference(paceChange.perWeek, unit)} par semaine.
+              </p>
+            )}
           </div>
         )}
       </div>
@@ -386,6 +542,26 @@ export function LineChart({
           ))}
         </ul>
       )}
+
+      {days.length > 1 && (
+        <p className="hint">
+          Glisse sur la courbe pour comparer deux dates (au clavier : Maj +
+          flèches).
+        </p>
+      )}
     </div>
   )
+}
+
+/** Une période sélectionnée : `anchor` est le jour où elle a commencé, `focus` celui où elle en est (avant ou après). */
+interface Selection {
+  anchor: string
+  focus: string
+}
+
+/** La période dans l'ordre des jours, quel que soit le sens du glissé. */
+function orderedRange(selection: Selection): { from: string; to: string } {
+  return selection.anchor < selection.focus
+    ? { from: selection.anchor, to: selection.focus }
+    : { from: selection.focus, to: selection.anchor }
 }

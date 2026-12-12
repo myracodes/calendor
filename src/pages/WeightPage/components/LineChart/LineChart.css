@@ -1,8 +1,12 @@
 /* Cadre mesuré par le composant : le SVG prend toute sa largeur, et
-   l'infobulle se place par rapport à lui. */
+   l'infobulle se place par rapport à lui. Un glissé y sélectionne une
+   période, pas le texte des graduations (Safari ne connaît que la version
+   préfixée). */
 .line-chart-frame {
   position: relative;
   width: 100%;
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 .line-chart-frame:focus-visible {
@@ -48,7 +52,13 @@
   stroke-dasharray: 6 4;
 }
 
-/* Repère vertical du jour pointé */
+/* Période sélectionnée par un glissé, sous les courbes : une teinte légère
+   de l'accent, sans texte dessus, bordée par les repères de ses deux bouts */
+.line-chart-selection {
+  fill: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+/* Repère vertical du jour pointé, ou des deux bouts d'une période */
 .line-chart-crosshair {
   stroke: var(--ink-light);
   stroke-width: 1px;
@@ -139,6 +149,12 @@
 
 .line-chart-tooltip-day {
   margin: 0 0 0.25rem;
+}
+
+/* Ligne de texte sous les valeurs d'une période (rythme par semaine), ou à
+   leur place quand aucune courbe n'a deux valeurs à comparer */
+.line-chart-tooltip-note {
+  margin: 0.25rem 0 0;
 }
 
 .line-chart-tooltip-values {

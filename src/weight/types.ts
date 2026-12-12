@@ -14,6 +14,14 @@ export interface WeightEntry {
   createdAt: string
 }
 
+/** L'objectif du compte, et la date d'où l'on compte les progrès. */
+export interface WeightGoal {
+  /** Poids visé, en kilos ; null = pas d'objectif. */
+  targetKg: number | null
+  /** Date de comparaison, ISO « aaaa-mm-jj » (voir startPoint) ; null = la première pesée. */
+  startOn: string | null
+}
+
 /** Pesée en cours de saisie ou de modification ; id null = pas encore enregistrée. */
 export interface WeightEntryDraft {
   id: string | null

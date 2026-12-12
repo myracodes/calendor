@@ -1,43 +1,44 @@
-import { dayNumber } from "../dates"
+import { weightPoints } from "./chartPoints"
 import { sortByDay } from "./order"
+import { DAYS_PER_WEEK, perDay } from "./pace"
 import { roundToTenth } from "./rounding"
+import { startPoint } from "./startPoint"
 import type { WeightEntry } from "./types"
 
-const DAYS_PER_WEEK = 7
-
-/** L'évolution du poids entre la première pesée et la dernière. */
+/** L'évolution du poids entre la date de comparaison et la dernière pesée. */
 export interface WeightChange {
-  /** Le jour de la première pesée, au format ISO. */
+  /** La date de comparaison (ou la pesée la plus proche, voir startPoint), au format ISO. */
   since: string
-  /** La dernière pesée moins la première, au dixième près : négatif quand on a perdu. */
+  /** La dernière pesée moins le poids à la date de comparaison, au dixième près : négatif quand on a perdu. */
   differenceKg: number
-  /** Le rythme moyen, au dixième près (négatif quand on perd) ; null si les deux pesées sont du même jour. */
+  /** Le rythme moyen, au dixième près (négatif quand on perd) ; null si les deux points sont du même jour. */
   kgPerWeek: number | null
 }
 
 /**
- * Le rythme moyen entre deux pesées, en kg par jour (négatif quand on perd).
- * @returns null si elles sont du même jour
+ * L'écart entre le poids à la date de comparaison et la dernière pesée, et le
+ * rythme moyen entre les deux.
+ * @param startOn date de comparaison (voir startPoint) ; null = la première pesée
+ * @returns null tant qu'il n'y a pas de pesée après la date de comparaison
  */
-export function kgPerDay(first: WeightEntry, last: WeightEntry): number | null {
-  const elapsedDays = dayNumber(last.measuredOn) - dayNumber(first.measuredOn)
-  if (elapsedDays === 0) return null
-  return (last.weightKg - first.weightKg) / elapsedDays
-}
-
-/**
- * L'écart entre la première pesée et la dernière, et le rythme moyen entre les deux.
- * @returns null tant qu'il y a moins de deux pesées
- */
-export function weightChange(entries: WeightEntry[]): WeightChange | null {
-  if (entries.length < 2) return null
+export function weightChange(
+  entries: WeightEntry[],
+  startOn: string | null,
+): WeightChange | null {
   const sorted = sortByDay(entries)
-  const first = sorted[0]
-  const current = sorted[sorted.length - 1]
-  const pace = kgPerDay(first, current)
+  const start = startPoint(sorted, startOn)
+  const current = weightPoints(sorted).at(-1)
+  if (
+    start === undefined ||
+    current === undefined ||
+    start.day === current.day
+  ) {
+    return null
+  }
+  const pace = perDay(start, current)
   return {
-    since: first.measuredOn,
-    differenceKg: roundToTenth(current.weightKg - first.weightKg),
+    since: start.day,
+    differenceKg: roundToTenth(current.value - start.value),
     kgPerWeek: pace === null ? null : roundToTenth(pace * DAYS_PER_WEEK),
   }
 }

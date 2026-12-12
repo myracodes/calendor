@@ -8,6 +8,7 @@ import {
 } from "../../../../weight/format"
 import { MEASUREMENTS } from "../../../../weight/measurements"
 import type { WeightEntry } from "../../../../weight/types"
+import { MissingValue } from "../MissingValue/MissingValue"
 
 interface WeightEntryRowProps {
   entry: WeightEntry
@@ -34,11 +35,7 @@ export function WeightEntryRow({
         return (
           <td key={measurement.id} className="table-cell-number">
             {value === null ? (
-              // Un tiret à l'écran, des mots pour les lecteurs d'écran.
-              <>
-                <span aria-hidden="true">—</span>
-                <span className="sr-only">Non mesuré</span>
-              </>
+              <MissingValue label="Non mesuré" />
             ) : (
               formatDecimal(value)
             )}

@@ -49,3 +49,12 @@ export function formatFullDay(iso: string): string {
 export function formatShortDay(iso: string): string {
   return `${formatDayAndMonth(iso, "short")} ${splitDay(iso).year}`
 }
+
+/** « Du 6 janv. au 11 mars 2026 » : l'année n'est répétée que si elle change. */
+export function formatDayRange(from: string, to: string): string {
+  const fromLabel =
+    splitDay(from).year === splitDay(to).year
+      ? formatDayAndMonth(from, "short")
+      : formatShortDay(from)
+  return `Du ${fromLabel} au ${formatShortDay(to)}`
+}

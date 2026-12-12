@@ -5,6 +5,7 @@ import { weightPoints } from "../../../../weight/chartPoints"
 import { goalForecast } from "../../../../weight/goalForecast"
 import { goalProgress } from "../../../../weight/goalProgress"
 import { entriesBetween, periodStart } from "../../../../weight/periods"
+import { startPoint } from "../../../../weight/startPoint"
 import type { WeightTracking } from "../../../../weight/useWeightTracking"
 import { weightChange } from "../../../../weight/weightChange"
 import {
@@ -18,6 +19,7 @@ import { LineChart } from "../LineChart/LineChart"
 import { PeriodSelect } from "../PeriodSelect/PeriodSelect"
 import { usePeriod } from "../PeriodSelect/usePeriod"
 import { WeightGoalForm } from "../WeightGoalForm/WeightGoalForm"
+import { WeightStartForm } from "../WeightStartForm/WeightStartForm"
 import "./WeightTrackingCard.css"
 
 interface WeightTrackingCardProps {
@@ -27,22 +29,23 @@ interface WeightTrackingCardProps {
 
 /**
  * La card « Suivi » : l'ajout d'une pesée, puis sa courbe sur la période
- * choisie, jusqu'à aujourd'hui, l'objectif qu'elle trace en pointillés et
- * les kilos qui restent pour l'atteindre, la date prévue pour y arriver au
- * rythme moyen, et les kilos perdus depuis la première pesée.
+ * choisie, jusqu'à aujourd'hui, la date de comparaison, l'objectif que la
+ * courbe trace en pointillés et les kilos qui restent pour l'atteindre, la
+ * date prévue pour y arriver au rythme moyen, et les kilos perdus depuis la
+ * date de comparaison (la première pesée, sauf si on choisit un autre jour).
  */
 export function WeightTrackingCard({
   tracking,
   showToast,
 }: WeightTrackingCardProps) {
-  const { entries, goalKg } = tracking
+  const { entries, goalKg, startOn } = tracking
   const [period, setPeriodId] = usePeriod("weight.period")
   const today = todayIso()
   const start = periodStart(period, entries, today)
   const points = weightPoints(entriesBetween(entries, start, today))
-  const progress = goalProgress(entries, goalKg)
-  const change = weightChange(entries)
-  const forecast = goalForecast(entries, goalKg)
+  const progress = goalProgress(entries, goalKg, startOn)
+  const change = weightChange(entries, startOn)
+  const forecast = goalForecast(entries, goalKg, startOn)
 
   function renderChart() {
     if (entries.length === 0) {
@@ -59,13 +62,14 @@ export function WeightTrackingCard({
             label: "Poids",
             tone: "accent",
             points,
-            firstValue: weightPoints(entries)[0],
+            startValue: startPoint(entries, startOn),
           },
         ]}
         start={start}
         end={today}
         unit="kg"
         reference={goalKg}
+        showWeeklyPace
         description={weightChartDescription(period, points, goalKg)}
       />
     )
@@ -77,6 +81,7 @@ export function WeightTrackingCard({
       <AddWeightEntryForm tracking={tracking} showToast={showToast} />
       <PeriodSelect period={period} onChange={setPeriodId} />
       {renderChart()}
+      <WeightStartForm tracking={tracking} showToast={showToast} />
       <WeightGoalForm tracking={tracking} showToast={showToast} />
       {(change !== null || progress !== null || forecast !== null) && (
         <div className="weight-tracking-summary">
