@@ -83,7 +83,6 @@ export function KeyboardPage() {
   return (
     <>
       <Card variantColor="sky">
-        <h2>Texte</h2>
         <textarea
           ref={textareaRef}
           className="keyboard-page-text"
@@ -104,10 +103,6 @@ export function KeyboardPage() {
             Copier
           </ActionButton>
         </div>
-      </Card>
-
-      <Card variantColor="candy">
-        <h2>Clavier</h2>
         <VirtualKeyboard onInput={typeText} onBackspace={deleteCharacter} />
       </Card>
 
