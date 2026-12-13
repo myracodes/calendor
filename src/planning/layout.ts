@@ -9,8 +9,8 @@ import type { PlanningTask } from "./types"
 
 type TaskDates = Pick<PlanningTask, "startDate" | "endDate">
 
-/** Les jours d'une tâche, coupés aux jours affichés. */
-interface VisibleDays {
+/** Les jours d'une tâche (ou de vacances scolaires), coupés aux jours affichés. */
+export interface VisibleDays {
   /** Index (dans les jours affichés) de son premier jour visible. */
   firstDayIndex: number
   /** Index de son dernier jour visible. */
@@ -33,11 +33,11 @@ export function isMultiDay(task: TaskDates): boolean {
   return task.startDate !== task.endDate
 }
 
-function isVisible(dates: TaskDates, range: DayRange): boolean {
+export function isVisible(dates: TaskDates, range: DayRange): boolean {
   return dates.startDate <= range.to && dates.endDate >= range.from
 }
 
-function visibleDays(dates: TaskDates, range: DayRange): VisibleDays {
+export function visibleDays(dates: TaskDates, range: DayRange): VisibleDays {
   const first = dayNumber(range.from)
   const last = dayNumber(range.to)
   return {

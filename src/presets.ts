@@ -76,6 +76,7 @@ export interface Preset {
   includeDeaths?: boolean
   includeOtherEvents?: boolean
   includeSchedules?: boolean
+  includeSchoolHolidays?: boolean
   // true si les événements de ce modèle (libellés/récurrences) n'ont de sens qu'en format mensuel — impose alors le mensuel et masque le sélecteur Format
   requiresMonthly?: boolean
   // dans certains presets (ex. "Planning ménage"), on ne souhaite pas afficher les événements de vie et les horaires,
@@ -101,6 +102,7 @@ export function applyPresetToSettings(
     includeDeaths: Boolean(preset.includeDeaths),
     includeOtherEvents: Boolean(preset.includeOtherEvents),
     includeSchedules: Boolean(preset.includeSchedules),
+    includeSchoolHolidays: Boolean(preset.includeSchoolHolidays),
     events: [...settings.events, ...added],
   }
 }

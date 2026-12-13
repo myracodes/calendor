@@ -1,7 +1,9 @@
-/* Groupe de contrôles séparé du suivant par un trait pointillé */
-.row-divider {
-  padding-bottom: 1.25rem;
-  border-bottom: 1px dashed var(--line);
+/* Les cases des événements affichés, et la note sous elles (zone et source
+   des vacances scolaires) */
+.parametrage-options {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
 }
 
 /* ===== Sélecteur de jours ===== */

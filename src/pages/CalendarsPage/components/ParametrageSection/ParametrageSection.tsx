@@ -1,8 +1,10 @@
 import { showsFrenchContent } from "../../../../calendar/languages"
 import { useState } from "react"
+import { Link } from "react-router-dom"
 import { INK } from "../../../../colors"
 import { weekdayNames } from "../../../../dates"
-import { Card } from "../../../../shared/Card/Card"
+import { type SchoolZone, zoneName } from "../../../../schoolHolidays/zones"
+import { SETTINGS_PATH } from "../../../../settings/settingsPath"
 import type {
   CalendarEvent,
   CalendarSettings,
@@ -85,12 +87,15 @@ interface ParametrageSectionProps {
   // dans certains presets (ex. "Planning ménage"), on ne souhaite pas afficher les événements de vie et les horaires,
   // donc on masque les cases à cocher correspondantes.
   hideEventsCheckboxes: boolean
+  /** Zone des vacances scolaires du compte, rappelée sous leur case. */
+  schoolZone: SchoolZone
 }
 
 export function ParametrageSection({
   settings,
   onUpdate,
   hideEventsCheckboxes,
+  schoolZone,
 }: ParametrageSectionProps) {
   const [draft, setDraft] = useState<EventDraft>(EMPTY_DRAFT)
 
@@ -127,53 +132,85 @@ export function ParametrageSection({
   if (settings.format === "weekly") return null
 
   return (
-    <Card variantColor="sky">
-      <h2>Paramétrage</h2>
+    <>
       {hideEventsCheckboxes ? null : (
         <div
-          className={settings.format === "monthly" ? "row row-divider" : "row"}
+          className={`parametrage-options${settings.format === "monthly" ? " row-divider" : ""}`}
         >
-          {/* événements personnels, réservés au calendrier en français */}
-          {showsFrenchContent(settings.language) && (
-            <>
+          <div className="row">
+            {/* événements personnels, réservés au calendrier en français */}
+            {showsFrenchContent(settings.language) && (
+              <>
+                <label className="checkbox-option">
+                  <input
+                    type="checkbox"
+                    checked={settings.includeBirthdays}
+                    onChange={e =>
+                      onUpdate("includeBirthdays", e.target.checked)
+                    }
+                  />
+                  Anniversaires
+                </label>
+                <label className="checkbox-option">
+                  <input
+                    type="checkbox"
+                    checked={settings.includeDeaths}
+                    onChange={e => onUpdate("includeDeaths", e.target.checked)}
+                  />
+                  Décès
+                </label>
+              </>
+            )}
+            {settings.format === "monthly" && (
               <label className="checkbox-option">
                 <input
                   type="checkbox"
-                  checked={settings.includeBirthdays}
-                  onChange={e => onUpdate("includeBirthdays", e.target.checked)}
+                  checked={settings.includeOtherEvents}
+                  onChange={e =>
+                    onUpdate("includeOtherEvents", e.target.checked)
+                  }
                 />
-                Anniversaires
+                Fêtes
               </label>
+            )}
+            {settings.format === "monthly" && (
               <label className="checkbox-option">
                 <input
                   type="checkbox"
-                  checked={settings.includeDeaths}
-                  onChange={e => onUpdate("includeDeaths", e.target.checked)}
+                  checked={settings.includeSchedules}
+                  onChange={e => onUpdate("includeSchedules", e.target.checked)}
                 />
-                Décès
+                Horaires
               </label>
-            </>
-          )}
-          {settings.format === "monthly" && (
-            <label className="checkbox-option">
-              <input
-                type="checkbox"
-                checked={settings.includeOtherEvents}
-                onChange={e => onUpdate("includeOtherEvents", e.target.checked)}
-              />
-              Fêtes
-            </label>
-          )}
-          {settings.format === "monthly" && (
-            <label className="checkbox-option">
-              <input
-                type="checkbox"
-                checked={settings.includeSchedules}
-                onChange={e => onUpdate("includeSchedules", e.target.checked)}
-              />
-              Horaires
-            </label>
-          )}
+            )}
+            {showsFrenchContent(settings.language) && (
+              <label className="checkbox-option">
+                <input
+                  type="checkbox"
+                  checked={settings.includeSchoolHolidays}
+                  onChange={e =>
+                    onUpdate("includeSchoolHolidays", e.target.checked)
+                  }
+                />
+                Vacances scolaires
+              </label>
+            )}
+          </div>
+          {showsFrenchContent(settings.language) &&
+            settings.includeSchoolHolidays && (
+              // Source : mention demandée par la licence des données (Etalab 2.0).
+              <p className="hint">
+                Vacances de la {zoneName(schoolZone)}, à changer dans les{" "}
+                <Link to={SETTINGS_PATH}>Réglages</Link>. Source :{" "}
+                <a
+                  href="https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/"
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  ministère de l'Éducation nationale
+                </a>
+              </p>
+            )}
         </div>
       )}
       {settings.format === "monthly" && (
@@ -331,6 +368,6 @@ export function ParametrageSection({
           )}
         </>
       )}
-    </Card>
+    </>
   )
 }

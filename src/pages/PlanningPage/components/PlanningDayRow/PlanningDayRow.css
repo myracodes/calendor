@@ -36,6 +36,10 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
+  /* À gauche, la place de la bande des vacances scolaires
+     (PlanningSchoolHoliday), même les jours qui n'en ont pas : les dates
+     restent alignées */
+  padding-left: calc(var(--school-holiday-width) + 0.4rem);
   padding-right: 0.75rem;
   font-size: 0.85rem;
   line-height: 1.2;

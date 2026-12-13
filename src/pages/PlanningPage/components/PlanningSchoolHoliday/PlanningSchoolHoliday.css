@@ -1,0 +1,47 @@
+/* Des vacances scolaires : une bande étroite posée sur leurs lignes de jours
+   (--first-row, --row-span), au bord gauche de la colonne des dates, dans la
+   marge que lui laisse .planning-day-label. Fond et liseré de la catégorie
+   off (taskCategories.css) */
+.planning-school-holiday {
+  grid-row: var(--first-row) / span var(--row-span);
+  grid-column: 1;
+  justify-self: start;
+  width: var(--school-holiday-width);
+  margin: 3px 0;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  background: var(--category-background);
+  border-left: 2px solid var(--category-accent);
+  border-radius: var(--radius-s);
+  /* Au-dessus des lignes de jours, posées avant elle dans la grille */
+  z-index: 1;
+}
+
+/* Coupée par le haut ou le bas des jours affichés : elles continuent
+   au-delà, le bord coupé reste droit */
+.planning-school-holiday--starts-before {
+  margin-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+
+.planning-school-holiday--ends-after {
+  margin-bottom: 0;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+/* Le nom, écrit de haut en bas ; coupé sur des vacances courtes (entier dans
+   l'infobulle) */
+.planning-school-holiday-label {
+  writing-mode: vertical-rl;
+  max-height: 100%;
+  padding: 0.4rem 0;
+  overflow: hidden;
+  font-size: 0.7rem;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}

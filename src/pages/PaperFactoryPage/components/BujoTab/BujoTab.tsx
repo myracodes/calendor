@@ -218,10 +218,13 @@ export function BujoTab() {
         )}
       </Card>
 
-      <IllustrationSection
-        illustration={settings.illustration}
-        onUpdate={value => update("illustration", value)}
-      />
+      <Card variantColor="candy">
+        <h2>Image de fond</h2>
+        <IllustrationSection
+          illustration={settings.illustration}
+          onUpdate={value => update("illustration", value)}
+        />
+      </Card>
 
       <ActionButton
         busy={generating}

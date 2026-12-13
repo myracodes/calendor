@@ -32,6 +32,7 @@ export function TemplateTabs({
     onUpdate("includeDeaths", false)
     onUpdate("includeOtherEvents", false)
     onUpdate("includeSchedules", false)
+    onUpdate("includeSchoolHolidays", false)
   }
 
   function selectPreset(name: string) {
@@ -44,6 +45,7 @@ export function TemplateTabs({
     onUpdate("includeDeaths", next.includeDeaths)
     onUpdate("includeOtherEvents", next.includeOtherEvents)
     onUpdate("includeSchedules", next.includeSchedules)
+    onUpdate("includeSchoolHolidays", next.includeSchoolHolidays)
     // "To do list" est bâtie sur des libellés/récurrences propres au format mensuel ;
     // le format annuel ne les affiche pas, donc on force le retour au mensuel.
     // Le format hebdomadaire n'existe que pour "Calendrier vierge", donc tout preset y met fin aussi.

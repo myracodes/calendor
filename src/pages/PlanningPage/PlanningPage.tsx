@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { useAuth } from "../../auth/useAuth"
 import { addDays, todayIso } from "../../dates"
 import {
   categoryLabel,
@@ -10,6 +11,8 @@ import { EXTENSION_DAYS, initialRange } from "../../planning/range"
 import { duplicateDraft } from "../../planning/taskDates"
 import type { PlanningTask, PlanningTaskDraft } from "../../planning/types"
 import { usePlanning } from "../../planning/usePlanning"
+import { schoolZoneOf } from "../../schoolHolidays/schoolZone"
+import { useSchoolHolidays } from "../../schoolHolidays/useSchoolHolidays"
 import { longDayTitle, taskPeriod } from "../../planning/wording"
 import { Alert } from "../../shared/Alert/Alert"
 import { Card } from "../../shared/Card/Card"
@@ -82,6 +85,9 @@ function PlanningCard() {
   const [today] = useState(todayIso)
   const [range, setRange] = useState(() => initialRange(today))
   const planning = usePlanning(range)
+  const { session } = useAuth()
+  const schoolZone = schoolZoneOf(session?.user ?? null)
+  const schoolHolidays = useSchoolHolidays(range, schoolZone)
   const { toast, showToast } = useToast()
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
   // Les catégories masquées plutôt que les affichées : une catégorie ajoutée
@@ -234,6 +240,11 @@ function PlanningCard() {
           {planning.loadError}
         </Alert>
       )}
+      {schoolHolidays.loadError !== null && (
+        <Alert variantColor="warning" title="Vacances scolaires indisponibles">
+          {schoolHolidays.loadError}
+        </Alert>
+      )}
 
       <button
         type="button"
@@ -246,6 +257,8 @@ function PlanningCard() {
         range={range}
         today={today}
         tasks={shownTasks}
+        schoolHolidays={schoolHolidays.holidays}
+        schoolZone={schoolZone}
         onAddOnDay={day => setDialog({ kind: "add", day })}
         onOpenTask={task => setDialog({ kind: "edit", task })}
         onDuplicateTask={duplicate}

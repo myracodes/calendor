@@ -26,6 +26,10 @@ export const ELECTRIC_AQUA = "#8eecf5"
 export const SOFT_CYAN = "#98f5e1"
 export const CELADON = "#b9fbc0"
 
+// Trait des vacances scolaires sous les jours du calendrier mensuel : un
+// simple repère, le texte de son libellé reste en INK.
+export const SCHOOL_HOLIDAY = BABY_BLUE_ICE
+
 // Le dégradé arc-en-ciel de l'app, décliné en dix teintes pastel.
 export const RAINBOW = [
   LEMON_CHIFFON,

@@ -19,4 +19,7 @@
       max-content
     );
   grid-auto-rows: auto;
+  /* Largeur de la bande des vacances scolaires, et de la marge que lui
+     laissent les dates (PlanningSchoolHoliday, PlanningDayRow) */
+  --school-holiday-width: 1.1rem;
 }

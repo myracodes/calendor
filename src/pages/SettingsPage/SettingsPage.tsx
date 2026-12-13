@@ -8,6 +8,7 @@ import { isSupabaseConfigured } from "../../supabase/client"
 import { ChangePasswordForm } from "./components/ChangePasswordForm/ChangePasswordForm"
 import { DisplayNameForm } from "./components/DisplayNameForm/DisplayNameForm"
 import { PasswordResetLinkButton } from "./components/PasswordResetLinkButton/PasswordResetLinkButton"
+import { SchoolZoneSelect } from "./components/SchoolZoneSelect/SchoolZoneSelect"
 
 export function SettingsPage() {
   const { session } = useAuth()
@@ -26,7 +27,8 @@ export function SettingsPage() {
   return <AccountCard session={session} />
 }
 
-// Le nom d'utilisatrice, puis le changement du mot de passe, replié.
+// Le nom d'utilisatrice, la zone des vacances scolaires, puis le changement
+// du mot de passe, replié.
 function AccountCard({ session }: { session: Session }) {
   const { toast, showToast } = useToast()
   const email = session.user.email ?? ""
@@ -36,6 +38,7 @@ function AccountCard({ session }: { session: Session }) {
       <h2>Compte</h2>
       <p className="hint">Email de connexion : {email}</p>
       <DisplayNameForm user={session.user} showToast={showToast} />
+      <SchoolZoneSelect user={session.user} showToast={showToast} />
       <Accordion title="Changer le mot de passe">
         <ChangePasswordForm email={email} showToast={showToast} />
         <PasswordResetLinkButton email={email} showToast={showToast} />

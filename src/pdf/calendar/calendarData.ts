@@ -1,10 +1,11 @@
-import { weekIndex } from "../../dates"
+import { type DayCell, weekIndex } from "../../dates"
 import type { LifeEvent } from "../../events/lifeEvents.type"
 import { showsFrenchContent } from "../../calendar/languages"
 import { OTHER_EVENTS } from "../../events/otherEvents"
 import { publicHolidaysForYear } from "../../events/publicHolidays"
 import { LIFE_EVENT_EMOJIS } from "../../lifeEvents/kinds"
 import type { LifeEventEntry, LifeEventKind } from "../../lifeEvents/types"
+import type { SchoolHoliday } from "../../schoolHolidays/types"
 import type { CalendarEvent, CalendarSettings } from "../../types"
 
 export type CalendarLifeEventKey = LifeEventKind | "festive"
@@ -116,4 +117,52 @@ export function eventsForDay(
         return rule.date === iso
     }
   })
+}
+
+/** Le morceau d'une période de vacances sur une semaine du calendrier mensuel. */
+export interface SchoolHolidaySegment {
+  holiday: SchoolHoliday
+  /** Colonne du premier jour couvert, 0 = lundi. */
+  firstColumn: number
+  columnCount: number
+  /** Rang parmi les vacances de la semaine, 0 = la plus basse : deux périodes dans une même semaine ne se chevauchent pas. */
+  level: number
+}
+
+/**
+ * Les vacances qui touchent une semaine de la grille, réduites à ses jours du
+ * mois (une période à cheval sur deux mois continue sur la page suivante).
+ */
+export function schoolHolidaySegments(
+  week: DayCell[],
+  holidays: SchoolHoliday[],
+): SchoolHolidaySegment[] {
+  const segments: SchoolHolidaySegment[] = []
+  for (const holiday of holidays) {
+    const columns = week.flatMap((cell, column) =>
+      cell.iso !== null &&
+      cell.iso >= holiday.startDate &&
+      cell.iso <= holiday.endDate
+        ? [column]
+        : [],
+    )
+    if (columns.length === 0) continue
+    segments.push({
+      holiday,
+      firstColumn: columns[0],
+      columnCount: columns.length,
+      level: segments.length,
+    })
+  }
+  return segments
+}
+
+/** Le jour (ISO) tombe-t-il pendant des vacances scolaires ? */
+export function isSchoolHoliday(
+  iso: string,
+  holidays: SchoolHoliday[],
+): boolean {
+  return holidays.some(
+    holiday => iso >= holiday.startDate && iso <= holiday.endDate,
+  )
 }

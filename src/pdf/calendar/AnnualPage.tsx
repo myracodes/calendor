@@ -1,16 +1,21 @@
 import { Line, Page, StyleSheet, Svg, Text, View } from "@react-pdf/renderer"
-import { INK, INK_LIGHT, LINE, PAPER } from "../../colors"
+import { INK, INK_LIGHT, LINE, PAPER, SCHOOL_HOLIDAY } from "../../colors"
 import { WEEKDAY } from "../../constants/weekdays"
 import {
   daysInMonth,
   monthShortName,
   weekdayInitials,
+  toIso,
   weekdayOf,
 } from "../../dates"
 import { CALENDAR_LANGUAGES } from "../../calendar/languages"
 import type { LifeEventEntry } from "../../lifeEvents/types"
+import type { SchoolHoliday } from "../../schoolHolidays/types"
+import { schoolHolidaysLegend } from "../../schoolHolidays/wording"
+import type { SchoolZone } from "../../schoolHolidays/zones"
 import type { CalendarSettings } from "../../types"
 import {
+  isSchoolHoliday,
   lifeEventKinds,
   lifeEventsForDay,
   publicHolidaysFor,
@@ -49,6 +54,12 @@ const styles = StyleSheet.create({
     flexDirection: "column",
     padding: "2 4 8",
   },
+  // Bandeau au-dessus du tableau : l'en-tête à gauche, la légende des vacances scolaires à droite.
+  topBar: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+  },
   // Bloc d'en-tête : numéro de l'année + liseré coloré en dessous.
   header: {
     flexDirection: "column",
@@ -68,6 +79,23 @@ const styles = StyleSheet.create({
     width: 60,
     height: 2,
     marginTop: 0,
+  },
+  // Légende du trait des vacances scolaires : un bout de trait + « Vacances scolaires, zone C ».
+  schoolHolidayLegend: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 4,
+    marginRight: 4,
+  },
+  schoolHolidayLegendSample: {
+    width: 2,
+    height: 8,
+    backgroundColor: SCHOOL_HOLIDAY,
+    borderRadius: 1,
+    marginRight: 3,
+  },
+  schoolHolidayLegendText: {
+    fontSize: 8,
   },
   // Cadre englobant tout le tableau annuel (en-tête des mois + les 31 lignes de jours).
   table: {
@@ -134,6 +162,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
+  // Trait vertical le long du bord droit d'une cellule tombant pendant les vacances scolaires.
+  schoolHolidayLine: {
+    position: "absolute",
+    top: 0,
+    bottom: 0,
+    right: 2,
+    width: 2,
+    backgroundColor: SCHOOL_HOLIDAY,
+  },
+  // Remonte d'1 pt sur la bordure de la ligne du dessus (dayRow.borderTopWidth) quand la veille est aussi en vacances, pour un trait continu.
+  schoolHolidayLineContinued: {
+    top: -1,
+  },
   // Fond teinté d'une cellule tombant un week-end ou un jour férié.
   weekendCell: {
     backgroundColor: LINE,
@@ -187,10 +228,20 @@ interface AnnualPageProps {
   settings: CalendarSettings
   /** Anniversaires et décès enregistrés en base, affichés selon les réglages. */
   lifeEvents: LifeEventEntry[]
+  /** Vacances scolaires de l'année (vide quand elles ne sont pas demandées). */
+  schoolHolidays: SchoolHoliday[]
+  /** Leur zone, rappelée dans la légende. */
+  schoolZone: SchoolZone
   year: number
 }
 
-export function AnnualPage({ settings, lifeEvents, year }: AnnualPageProps) {
+export function AnnualPage({
+  settings,
+  lifeEvents,
+  schoolHolidays,
+  schoolZone,
+  year,
+}: AnnualPageProps) {
   const publicHolidays = publicHolidaysFor(settings, year)
   const { locale } = CALENDAR_LANGUAGES[settings.language]
   const initials = weekdayInitials(locale)
@@ -208,9 +259,19 @@ export function AnnualPage({ settings, lifeEvents, year }: AnnualPageProps) {
   return (
     <Page size="A4" orientation="landscape" style={styles.page}>
       <View style={styles.pageContent}>
-        <View style={styles.header}>
-          <Text style={styles.yearTitle}>{year}</Text>
-          <RainbowBar style={styles.titleUnderline} />
+        <View style={styles.topBar}>
+          <View style={styles.header}>
+            <Text style={styles.yearTitle}>{year}</Text>
+            <RainbowBar style={styles.titleUnderline} />
+          </View>
+          {schoolHolidays.length > 0 ? (
+            <View style={styles.schoolHolidayLegend}>
+              <View style={styles.schoolHolidayLegendSample} />
+              <Text style={styles.schoolHolidayLegendText}>
+                {schoolHolidaysLegend(schoolZone)}
+              </Text>
+            </View>
+          ) : null}
         </View>
 
         <View style={styles.table}>
@@ -284,6 +345,13 @@ export function AnnualPage({ settings, lifeEvents, year }: AnnualPageProps) {
                 const hasDeath =
                   deathEvents !== null &&
                   lifeEventsForDay(deathEvents, month, day).length > 0
+                const isOnSchoolHoliday = isSchoolHoliday(
+                  toIso(year, month, day),
+                  schoolHolidays,
+                )
+                const continuesSchoolHoliday =
+                  day > 1 &&
+                  isSchoolHoliday(toIso(year, month, day - 1), schoolHolidays)
 
                 return (
                   <View
@@ -311,6 +379,18 @@ export function AnnualPage({ settings, lifeEvents, year }: AnnualPageProps) {
                         <Text style={styles.deathMark}>🕯️</Text>
                       ) : null}
                     </View>
+                    {isOnSchoolHoliday ? (
+                      <View
+                        style={
+                          continuesSchoolHoliday
+                            ? [
+                                styles.schoolHolidayLine,
+                                styles.schoolHolidayLineContinued,
+                              ]
+                            : styles.schoolHolidayLine
+                        }
+                      />
+                    ) : null}
                   </View>
                 )
               })}

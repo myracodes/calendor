@@ -8,11 +8,15 @@ import {
   INK_LIGHT,
   LINE,
   PAPER,
+  SCHOOL_HOLIDAY,
 } from "../../colors"
 import { WEEKDAY } from "../../constants/weekdays"
 import { monthGrid, monthName, weekdayNames } from "../../dates"
 import { CALENDAR_LANGUAGES } from "../../calendar/languages"
 import type { LifeEventEntry } from "../../lifeEvents/types"
+import type { SchoolHoliday } from "../../schoolHolidays/types"
+import { schoolHolidayLabel } from "../../schoolHolidays/wording"
+import type { SchoolZone } from "../../schoolHolidays/zones"
 import type { CalendarSettings } from "../../types"
 import {
   eventsForDay,
@@ -21,6 +25,7 @@ import {
   lifeEventLabel,
   lifeEventsForDay,
   publicHolidaysFor,
+  schoolHolidaySegments,
 } from "./calendarData"
 import { backgroundForMonth } from "../shared/monthBackgrounds"
 import { PageBackground } from "../shared/PageBackground"
@@ -139,6 +144,23 @@ const styles = StyleSheet.create({
     fontSize: 8,
     lineHeight: 1.15,
   },
+  // Vacances scolaires d'une semaine : leur libellé au-dessus d'un trait qui
+  // court sur leurs jours, en bas de la ligne de la semaine, par-dessus ses
+  // cases. Position et largeur posées par jour couvert (voir MonthPage).
+  schoolHoliday: {
+    position: "absolute",
+    paddingHorizontal: 3,
+  },
+  schoolHolidayLabel: {
+    fontSize: 7,
+    lineHeight: 1,
+    color: INK,
+  },
+  schoolHolidayLine: {
+    height: 2,
+    backgroundColor: SCHOOL_HOLIDAY,
+    borderRadius: 1,
+  },
   // Couleur du texte pour un anniversaire (lifeEventKinds "birthday").
   birthday: {
     color: BIRTHDAY,
@@ -153,6 +175,10 @@ const styles = StyleSheet.create({
   },
 })
 
+// Hauteur d'une période de vacances (libellé de 7 pt + trait de 2 pt, et un
+// peu d'air) : la suivante de la même semaine se pose au-dessus.
+const SCHOOL_HOLIDAY_LEVEL_HEIGHT = 11
+
 // Couleur du texte par type d'événement de vie (voir lifeEventKinds).
 const LIFE_EVENT_STYLE: Record<CalendarLifeEventKey, typeof styles.birthday> = {
   birthday: styles.birthday,
@@ -164,6 +190,9 @@ interface MonthPageProps {
   settings: CalendarSettings
   /** Anniversaires et décès enregistrés en base, affichés selon les réglages. */
   lifeEvents: LifeEventEntry[]
+  /** Vacances scolaires de la période (vide quand elles ne sont pas demandées). */
+  schoolHolidays: SchoolHoliday[]
+  schoolZone: SchoolZone
   year: number
   month: number
 }
@@ -171,6 +200,8 @@ interface MonthPageProps {
 export function MonthPage({
   settings,
   lifeEvents,
+  schoolHolidays,
+  schoolZone,
   year,
   month,
 }: MonthPageProps) {
@@ -287,6 +318,26 @@ export function MonthPage({
                   </View>
                 )
               })}
+              {schoolHolidaySegments(week, schoolHolidays).map(segment => (
+                <View
+                  key={segment.holiday.startDate}
+                  style={[
+                    styles.schoolHoliday,
+                    // Seule exception aux styles du StyleSheet : la place du
+                    // trait dépend des jours couverts dans la semaine.
+                    {
+                      left: `${(segment.firstColumn / 7) * 100}%`,
+                      width: `${(segment.columnCount / 7) * 100}%`,
+                      bottom: 2 + segment.level * SCHOOL_HOLIDAY_LEVEL_HEIGHT,
+                    },
+                  ]}
+                >
+                  <Text style={styles.schoolHolidayLabel}>
+                    {schoolHolidayLabel(segment.holiday, schoolZone)}
+                  </Text>
+                  <View style={styles.schoolHolidayLine} />
+                </View>
+              ))}
             </View>
           ))}
         </View>

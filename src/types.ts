@@ -47,6 +47,8 @@ export interface CalendarSettings {
   includeOtherEvents: boolean
   /** show the weekly schedules from src/events/schedules.ts under each weekday name */
   includeSchedules: boolean
+  /** vacances scolaires de la zone du compte (Réglages), sur le calendrier mensuel en français */
+  includeSchoolHolidays: boolean
   events: CalendarEvent[]
 }
 

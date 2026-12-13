@@ -2,7 +2,6 @@
 
 ## Calendrier
 
-- ajouter les vacances scolaires ? avec un booléen pour choisir de les afficher ou non ?
 - preset Période pour pouvoir choisir "le mois prochain", "l'année prochaine", "les 6 prochains mois" ou custom (custom = l'actuel)
 - pouvoir paramétrer tous les x mois / x jours / x années
 - horaires piscine en fonction des vacances etc

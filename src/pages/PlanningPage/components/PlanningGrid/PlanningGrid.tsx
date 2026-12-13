@@ -3,6 +3,10 @@ import { gridRowsOf, startsMonth } from "../../../../planning/gridRows"
 import { layoutTasks, type TaskPlacement } from "../../../../planning/layout"
 import { publicHolidaysIn } from "../../../../planning/publicHolidays"
 import { type DayRange, daysOf } from "../../../../planning/range"
+import { placeSchoolHolidays } from "../../../../planning/schoolHolidays"
+import type { SchoolHoliday } from "../../../../schoolHolidays/types"
+import { schoolHolidayLabel } from "../../../../schoolHolidays/wording"
+import type { SchoolZone } from "../../../../schoolHolidays/zones"
 import type {
   PlanningTask,
   PlanningTaskDraft,
@@ -10,6 +14,7 @@ import type {
 import type { useToast } from "../../../../shared/Toast/useToast"
 import { PlanningDayRow } from "../PlanningDayRow/PlanningDayRow"
 import { PlanningMonthHeader } from "../PlanningMonthHeader/PlanningMonthHeader"
+import { PlanningSchoolHoliday } from "../PlanningSchoolHoliday/PlanningSchoolHoliday"
 import { PlanningTaskBlock } from "../PlanningTaskBlock/PlanningTaskBlock"
 import "./PlanningGrid.css"
 import { useTaskDrag } from "./useTaskDrag"
@@ -18,6 +23,10 @@ interface PlanningGridProps {
   range: DayRange
   today: string
   tasks: PlanningTask[]
+  /** Vacances scolaires de la fenêtre, en bande le long des dates. */
+  schoolHolidays: SchoolHoliday[]
+  /** Leur zone, rappelée dans leur nom. */
+  schoolZone: SchoolZone
   onAddOnDay: (day: string) => void
   onOpenTask: (task: PlanningTask) => void
   /** Rejetée en cas d'échec : le message s'affiche dans un toast. */
@@ -36,6 +45,8 @@ export function PlanningGrid({
   range,
   today,
   tasks,
+  schoolHolidays,
+  schoolZone,
   onAddOnDay,
   onOpenTask,
   onDuplicateTask,
@@ -123,6 +134,17 @@ export function PlanningGrid({
           >
             {singleDayTasks.get(day)?.map(task => taskBlock(task))}
           </PlanningDayRow>
+        ))}
+        {placeSchoolHolidays(schoolHolidays, range).map(placement => (
+          <PlanningSchoolHoliday
+            key={placement.holiday.startDate}
+            placement={placement}
+            label={schoolHolidayLabel(placement.holiday, schoolZone)}
+            rows={{
+              first: dayRows[placement.firstDayIndex],
+              last: dayRows[placement.lastDayIndex],
+            }}
+          />
         ))}
         {placements.map(placement => taskBlock(placement.task, placement))}
       </div>

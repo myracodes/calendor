@@ -2,6 +2,8 @@ import { Document } from "@react-pdf/renderer"
 import { CALENDAR_TEXTS } from "../../calendar/languages"
 import { addMonths } from "../../dates"
 import type { LifeEventEntry } from "../../lifeEvents/types"
+import type { SchoolHoliday } from "../../schoolHolidays/types"
+import type { SchoolZone } from "../../schoolHolidays/zones"
 import type { CalendarSettings } from "../../types"
 import { AnnualPage } from "./AnnualPage"
 import { MonthPage } from "./MonthPage"
@@ -11,11 +13,17 @@ interface CalendarDocumentProps {
   settings: CalendarSettings
   /** Anniversaires et décès enregistrés en base, affichés selon les réglages. */
   lifeEvents: LifeEventEntry[]
+  /** Vacances scolaires de la période (vide quand elles ne sont pas demandées). */
+  schoolHolidays: SchoolHoliday[]
+  /** Leur zone, rappelée dans leur libellé. */
+  schoolZone: SchoolZone
 }
 
 export function CalendarDocument({
   settings,
   lifeEvents,
+  schoolHolidays,
+  schoolZone,
 }: CalendarDocumentProps) {
   const title = CALENDAR_TEXTS.documentTitle[settings.language]
 
@@ -25,6 +33,8 @@ export function CalendarDocument({
         <AnnualPage
           settings={settings}
           lifeEvents={lifeEvents}
+          schoolHolidays={schoolHolidays}
+          schoolZone={schoolZone}
           year={settings.year}
         />
       </Document>
@@ -52,6 +62,8 @@ export function CalendarDocument({
           key={`${year}-${month}`}
           settings={settings}
           lifeEvents={lifeEvents}
+          schoolHolidays={schoolHolidays}
+          schoolZone={schoolZone}
           year={year}
           month={month}
         />
