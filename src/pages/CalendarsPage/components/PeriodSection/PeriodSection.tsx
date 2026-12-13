@@ -1,7 +1,12 @@
+import { useState } from "react"
 import {
   CALENDAR_LANGUAGES,
   type CalendarLanguage,
 } from "../../../../calendar/languages"
+import {
+  type PeriodPresetKey,
+  periodPresetsFor,
+} from "../../../../calendar/periodPresets"
 import { monthName } from "../../../../dates"
 import type {
   CalendarFormat,
@@ -10,6 +15,10 @@ import type {
 } from "../../../../types"
 
 const MONTHS = Array.from({ length: 12 }, (_, i) => i + 1)
+
+const CUSTOM_PERIOD = "custom"
+
+type PeriodChoice = PeriodPresetKey | typeof CUSTOM_PERIOD
 
 interface PeriodSectionProps {
   settings: CalendarSettings
@@ -26,6 +35,30 @@ export function PeriodSection({
   lockToMonthly,
   allowWeekly,
 }: PeriodSectionProps) {
+  // Ici et non dans les réglages : le PDF ne connaît que l'année et les mois
+  // qu'un raccourci remplit.
+  const [periodChoice, setPeriodChoice] = useState<PeriodChoice>(CUSTOM_PERIOD)
+  const presets = periodPresetsFor(settings.format)
+  // Un raccourci que le nouveau format ne propose pas (le mois prochain en
+  // annuel) repasse en personnalisée, avec les valeurs qu'il avait remplies.
+  const shownChoice = presets.some(preset => preset.key === periodChoice)
+    ? periodChoice
+    : CUSTOM_PERIOD
+  const isCustom = shownChoice === CUSTOM_PERIOD
+
+  function choosePeriod(choice: string) {
+    const preset = presets.find(candidate => candidate.key === choice)
+    if (preset === undefined) {
+      setPeriodChoice(CUSTOM_PERIOD)
+      return
+    }
+    setPeriodChoice(preset.key)
+    const values = preset.values(new Date())
+    onUpdate("year", values.year)
+    onUpdate("startMonth", values.startMonth)
+    onUpdate("monthCount", values.monthCount)
+  }
+
   return (
     <div className="row row-divider">
       <label>
@@ -75,14 +108,30 @@ export function PeriodSection({
       ) : (
         <>
           <label>
-            Année
-            <input
-              type="number"
-              value={settings.year}
-              onChange={e => onUpdate("year", Number(e.target.value))}
-            />
+            Période
+            <select
+              value={shownChoice}
+              onChange={e => choosePeriod(e.target.value)}
+            >
+              {presets.map(preset => (
+                <option key={preset.key} value={preset.key}>
+                  {preset.label}
+                </option>
+              ))}
+              <option value={CUSTOM_PERIOD}>Personnalisée</option>
+            </select>
           </label>
-          {settings.format === "monthly" && (
+          {isCustom && (
+            <label>
+              Année
+              <input
+                type="number"
+                value={settings.year}
+                onChange={e => onUpdate("year", Number(e.target.value))}
+              />
+            </label>
+          )}
+          {isCustom && settings.format === "monthly" && (
             <>
               <label>
                 Premier mois
