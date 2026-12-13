@@ -1,7 +1,11 @@
 import { todayIso } from "../../../../dates"
 import { Card } from "../../../../shared/Card/Card"
 import { measurementPoints } from "../../../../weight/chartPoints"
-import { hasMeasurement, MEASUREMENTS } from "../../../../weight/measurements"
+import {
+  hasMeasurement,
+  MEASUREMENTS,
+  MEASUREMENTS_BY_SIZE,
+} from "../../../../weight/measurements"
 import { entriesBetween, periodStart } from "../../../../weight/periods"
 import type { MeasurementId, WeightEntry } from "../../../../weight/types"
 import { measurementsChartDescription } from "../../../../weight/wording"
@@ -64,6 +68,7 @@ export function MeasurementsChartCard({ entries }: MeasurementsChartCardProps) {
         start={start}
         end={today}
         unit="cm"
+        tooltipOrder={MEASUREMENTS_BY_SIZE}
         description={measurementsChartDescription(period, series)}
       />
     )

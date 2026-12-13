@@ -14,6 +14,18 @@ export const MEASUREMENTS: Measurement[] = [
   { id: "thigh", label: "Cuisse" },
 ]
 
+/**
+ * Les mêmes tours, du plus large au plus fin : l'ordre des courbes de haut en
+ * bas, repris par l'infobulle et la popover pour qu'elles se lisent comme le
+ * graphique.
+ */
+export const MEASUREMENTS_BY_SIZE: MeasurementId[] = [
+  "hip",
+  "belly",
+  "waist",
+  "thigh",
+]
+
 /** Vrai si au moins une mesure a été prise avec cette pesée. */
 export function hasMeasurement(entry: WeightEntry): boolean {
   return MEASUREMENTS.some(

@@ -93,6 +93,12 @@ interface LineChartProps {
    * courbe seule (le poids) : celui de la première courbe.
    */
   showWeeklyPace?: boolean
+  /**
+   * Ordre des courbes dans l'infobulle et la popover d'une période, par
+   * identifiant : celui de `series` (qui reste l'ordre de la légende) par
+   * défaut.
+   */
+  tooltipOrder?: string[]
   /** Les courbes en une phrase, pour les lecteurs d'écran. */
   description: string
 }
@@ -115,6 +121,7 @@ export function LineChart({
   unit,
   reference = null,
   showWeeklyPace = false,
+  tooltipOrder,
   description,
 }: LineChartProps) {
   const [frameRef, width] = useElementWidth<HTMLDivElement>()
@@ -184,6 +191,13 @@ export function LineChart({
     }
   }
   const paceChange = showWeeklyPace ? changes.get(series[0].id) : undefined
+  const tooltipSeries =
+    tooltipOrder === undefined
+      ? series
+      : [...series].sort(
+          (first, second) =>
+            tooltipOrder.indexOf(first.id) - tooltipOrder.indexOf(second.id),
+        )
 
   // Les jours marqués d'un repère vertical : le jour pointé, ou les deux
   // bouts de la période.
@@ -459,7 +473,7 @@ export function LineChart({
           <div className={tooltipClassName} style={tooltipStyle}>
             <p className="line-chart-tooltip-day">{formatFullDay(shownDay)}</p>
             <ul className="line-chart-tooltip-values">
-              {series.map(line => {
+              {tooltipSeries.map(line => {
                 const value = line.points.find(
                   linePoint => linePoint.day === shownDay,
                 )?.value
@@ -500,7 +514,7 @@ export function LineChart({
               </p>
             ) : (
               <ul className="line-chart-tooltip-values">
-                {series.map(line => {
+                {tooltipSeries.map(line => {
                   const change = changes.get(line.id)
                   if (change === undefined) return null
                   return (
