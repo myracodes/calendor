@@ -8,11 +8,20 @@ import {
   INK_LIGHT,
   LINE,
   PAPER,
+  POOL,
   SCHOOL_HOLIDAY,
 } from "../../colors"
-import { WEEKDAY } from "../../constants/weekdays"
+import { WEEKDAY, type Weekday } from "../../constants/weekdays"
 import { monthGrid, monthName, weekdayNames } from "../../dates"
 import { CALENDAR_LANGUAGES } from "../../calendar/languages"
+import { showsSchoolHolidays } from "../../calendar/schoolHolidays"
+import {
+  POOL_NAME,
+  poolHoursOn,
+  poolSchedulesForMonthWeekday,
+} from "../../events/pool"
+import { schedulesForWeekday } from "../../events/schedules"
+import type { Schedule } from "../../events/schedules.type"
 import type { LifeEventEntry } from "../../lifeEvents/types"
 import type { SchoolHoliday } from "../../schoolHolidays/types"
 import { schoolHolidayLabel } from "../../schoolHolidays/wording"
@@ -144,6 +153,12 @@ const styles = StyleSheet.create({
     fontSize: 8,
     lineHeight: 1.15,
   },
+  // « Piscine fermée » dans la case d'un jour de fermeture (férié, Pâques, Pentecôte).
+  poolClosed: {
+    fontSize: 8,
+    lineHeight: 1.15,
+    color: POOL,
+  },
   // Vacances scolaires d'une semaine : leur libellé au-dessus d'un trait qui
   // court sur leurs jours, en bas de la ligne de la semaine, par-dessus ses
   // cases. Position et largeur posées par jour couvert (voir MonthPage).
@@ -212,6 +227,28 @@ export function MonthPage({
   const { locale } = CALENDAR_LANGUAGES[settings.language]
   const weekdays = weekdayNames(locale)
   const publicHolidays = publicHolidaysFor(settings, year)
+  // Toujours reçues quand les horaires sont demandés (la piscine en dépend),
+  // tracées seulement si la case Vacances scolaires est cochée.
+  const shownSchoolHolidays = showsSchoolHolidays(settings)
+    ? schoolHolidays
+    : []
+
+  function weekdaySchedules(weekday: Weekday): Schedule[] {
+    if (!settings.includeSchedules) return []
+    const days = weeks.flatMap(week =>
+      week[weekday].day === null ? [] : [week[weekday].day],
+    )
+    return [
+      ...schedulesForWeekday(weekday),
+      ...poolSchedulesForMonthWeekday(
+        year,
+        month,
+        weekday,
+        days,
+        schoolHolidays,
+      ),
+    ]
+  }
 
   // L'image envoyée par l'utilisateur remplace l'image par défaut ;
   // sans upload, l'image par défaut du mois est utilisée en fond de page.
@@ -236,9 +273,9 @@ export function MonthPage({
               <WeekdayHeaderCell
                 key={name}
                 name={name}
-                weekday={weekday}
                 language={settings.language}
-                showSchedules={settings.includeSchedules}
+                // weekdayNames liste les jours de lundi (0) à dimanche (6).
+                schedules={weekdaySchedules(weekday as Weekday)}
               />
             ))}
           </View>
@@ -306,6 +343,13 @@ export function MonthPage({
                             </Text>
                           ),
                         )}
+                        {settings.includeSchedules &&
+                        poolHoursOn(year, month, day, schoolHolidays) ===
+                          null ? (
+                          <Text style={styles.poolClosed}>
+                            {POOL_NAME} fermée
+                          </Text>
+                        ) : null}
                         {/* Rendu en dernier pour rester lisible par-dessus une ligne d'événement qui le chevaucherait. */}
                         <View style={styles.dayCorner}>
                           <Text style={styles.dayNumber}>{day}</Text>
@@ -318,7 +362,7 @@ export function MonthPage({
                   </View>
                 )
               })}
-              {schoolHolidaySegments(week, schoolHolidays).map(segment => (
+              {schoolHolidaySegments(week, shownSchoolHolidays).map(segment => (
                 <View
                   key={segment.holiday.startDate}
                   style={[

@@ -1,7 +1,6 @@
 import { StyleSheet, Text, View } from "@react-pdf/renderer"
 import type { CalendarLanguage } from "../../calendar/languages"
 import { INK, SCHEDULE } from "../../colors"
-import { schedulesForWeekday } from "../../events/schedules"
 import type { Schedule } from "../../events/schedules.type"
 import { languageFont } from "./languageFont"
 
@@ -48,21 +47,17 @@ function scheduleColorStyle(color: string) {
 
 interface WeekdayHeaderCellProps {
   name: string
-  /** 0 = lundi … 6 = dimanche */
-  weekday: number
   language: CalendarLanguage
-  showSchedules: boolean
+  /** Horaires affichés sous le nom (vide quand les horaires ne sont pas demandés). */
+  schedules: Schedule[]
 }
 
 /** En-tête d'une colonne de jour : son nom, et les horaires récurrents qui s'y rattachent. */
 export function WeekdayHeaderCell({
   name,
-  weekday,
   language,
-  showSchedules,
+  schedules,
 }: WeekdayHeaderCellProps) {
-  const schedules = showSchedules ? schedulesForWeekday(weekday) : []
-
   return (
     <View style={styles.cell}>
       <Text style={[styles.name, ...languageFont(language)]}>{name}</Text>

@@ -3,7 +3,6 @@
 ## Calendrier
 
 - pouvoir paramétrer tous les x mois / x jours / x années
-- horaires piscine en fonction des vacances etc
 - anchor dans presets devrait être optionnel si l'intervalle n'est pas plus de 1
 - gérer le cas où on a beaucoup de choses dans une case, ça crée une deuxième page vide, ou bien ça agrandit les cases
 - invitation anniversaire

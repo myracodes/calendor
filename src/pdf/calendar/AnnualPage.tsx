@@ -9,6 +9,7 @@ import {
   weekdayOf,
 } from "../../dates"
 import { CALENDAR_LANGUAGES } from "../../calendar/languages"
+import { showsSchoolHolidays } from "../../calendar/schoolHolidays"
 import type { LifeEventEntry } from "../../lifeEvents/types"
 import type { SchoolHoliday } from "../../schoolHolidays/types"
 import { schoolHolidaysLegend } from "../../schoolHolidays/wording"
@@ -247,6 +248,9 @@ export function AnnualPage({
   const initials = weekdayInitials(locale)
   const translatedFont = languageFont(settings.language)
   const kinds = lifeEventKinds(lifeEvents)
+  const shownSchoolHolidays = showsSchoolHolidays(settings)
+    ? schoolHolidays
+    : []
   const birthdayKind = kinds.find(kind => kind.key === "birthday")
   const birthdayEvents =
     birthdayKind && birthdayKind.isEnabled(settings)
@@ -264,7 +268,7 @@ export function AnnualPage({
             <Text style={styles.yearTitle}>{year}</Text>
             <RainbowBar style={styles.titleUnderline} />
           </View>
-          {schoolHolidays.length > 0 ? (
+          {shownSchoolHolidays.length > 0 ? (
             <View style={styles.schoolHolidayLegend}>
               <View style={styles.schoolHolidayLegendSample} />
               <Text style={styles.schoolHolidayLegendText}>
@@ -347,11 +351,14 @@ export function AnnualPage({
                   lifeEventsForDay(deathEvents, month, day).length > 0
                 const isOnSchoolHoliday = isSchoolHoliday(
                   toIso(year, month, day),
-                  schoolHolidays,
+                  shownSchoolHolidays,
                 )
                 const continuesSchoolHoliday =
                   day > 1 &&
-                  isSchoolHoliday(toIso(year, month, day - 1), schoolHolidays)
+                  isSchoolHoliday(
+                    toIso(year, month, day - 1),
+                    shownSchoolHolidays,
+                  )
 
                 return (
                   <View

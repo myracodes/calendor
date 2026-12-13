@@ -9,6 +9,7 @@ import {
   schedulesOn,
 } from "../../../../home/today"
 import type { LifeEventEntry } from "../../../../lifeEvents/types"
+import type { SchoolHoliday } from "../../../../schoolHolidays/types"
 import { Card } from "../../../../shared/Card/Card"
 import { useDoubleTap } from "../../../../shortcuts/useDoubleTap"
 import "./TodayCard.css"
@@ -19,6 +20,10 @@ interface TodayCardProps {
   lifeEvents: LifeEventEntry[]
   /** Échec du chargement des anniversaires : signalé à leur place. */
   lifeEventsError: string | null
+  /** Vacances scolaires du jour, null tant qu'elles chargent ou si leur chargement a échoué. */
+  schoolHolidays: SchoolHoliday[] | null
+  /** Échec du chargement des vacances : la piscine n'est pas affichée, on dit pourquoi. */
+  schoolHolidaysError: string | null
   /** Double-clic / double-toucher sur la date : affiche les pages cachées. */
   onDateDoubleTap: () => void
 }
@@ -31,12 +36,14 @@ export function TodayCard({
   now,
   lifeEvents,
   lifeEventsError,
+  schoolHolidays,
+  schoolHolidaysError,
   onDateDoubleTap,
 }: TodayCardProps) {
   const dateTapHandlers = useDoubleTap(onDateDoubleTap)
   const holiday = publicHolidayOn(now)
   const birthdays = birthdaysOn(lifeEvents, now)
-  const schedules = schedulesOn(now)
+  const schedules = schedulesOn(now, schoolHolidays)
 
   return (
     <Card variantColor="sun">
@@ -47,7 +54,7 @@ export function TodayCard({
           </h2>
           <p className="today-card-time">{formatTime(now)}</p>
           {holiday !== undefined && (
-            <p className="today-card-holiday">Jour férié : {holiday.name}</p>
+            <p className="today-card-holiday">Jour férié : {holiday.name}</p>
           )}
           {birthdays.length > 0 && (
             <ul className="today-card-list">
@@ -60,7 +67,7 @@ export function TodayCard({
           )}
           {lifeEventsError !== null && (
             <p className="hint">
-              Anniversaires non chargés : {lifeEventsError}
+              Anniversaires non chargés : {lifeEventsError}
             </p>
           )}
         </div>
@@ -72,10 +79,16 @@ export function TodayCard({
               {schedules.map(schedule => (
                 <li key={schedule.name}>
                   <span className="today-card-list-label">{schedule.name}</span>
-                  {schedule.hours !== undefined && ` : ${schedule.hours}`}
+                  {schedule.hours !== undefined && ` : ${schedule.hours}`}
                 </li>
               ))}
             </ul>
+          )}
+          {schoolHolidaysError !== null && (
+            <p className="hint">
+              Horaires de la piscine indisponibles (vacances scolaires non
+              chargées) : {schoolHolidaysError}
+            </p>
           )}
         </div>
       </div>

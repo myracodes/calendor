@@ -3,10 +3,12 @@
 
 import { monthOf, weekdayOf } from "../dates"
 import type { LifeEvent } from "../events/lifeEvents.type"
+import { poolScheduleOn } from "../events/pool"
 import { publicHolidaysForYear } from "../events/publicHolidays"
 import { schedulesForWeekday } from "../events/schedules"
 import type { Schedule } from "../events/schedules.type"
 import type { LifeEventEntry } from "../lifeEvents/types"
+import type { SchoolHoliday } from "../schoolHolidays/types"
 
 function fallsOn(event: LifeEvent, date: Date): boolean {
   return event.month === monthOf(date) && event.day === date.getDate()
@@ -29,9 +31,20 @@ export function publicHolidayOn(date: Date): LifeEvent | undefined {
   )
 }
 
-/** Horaires hebdomadaires du jour de la semaine (marché, bibliothèque, piscine…). */
-export function schedulesOn(date: Date): Schedule[] {
-  return schedulesForWeekday(
-    weekdayOf(date.getFullYear(), monthOf(date), date.getDate()),
-  )
+/**
+ * Horaires du jour (marché, bibliothèque, piscine…). La piscine dépend des
+ * vacances scolaires : `schoolHolidays` null tant qu'on ne les connaît pas,
+ * et elle n'est alors pas affichée plutôt qu'avec de faux horaires.
+ */
+export function schedulesOn(
+  date: Date,
+  schoolHolidays: SchoolHoliday[] | null,
+): Schedule[] {
+  const year = date.getFullYear()
+  const month = monthOf(date)
+  const day = date.getDate()
+  const fixed = schedulesForWeekday(weekdayOf(year, month, day))
+  return schoolHolidays === null
+    ? fixed
+    : [...fixed, poolScheduleOn(year, month, day, schoolHolidays)]
 }

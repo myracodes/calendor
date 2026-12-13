@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react"
 import { useAuth } from "../../auth/useAuth"
-import { pdfFileName, showsFrenchContent } from "../../calendar/languages"
+import { pdfFileName } from "../../calendar/languages"
 import { calendarPeriod } from "../../calendar/period"
+import { needsSchoolHolidays } from "../../calendar/schoolHolidays"
 import { useLifeEvents } from "../../lifeEvents/useLifeEvents"
 import { CalendarDocument } from "../../pdf/calendar/CalendarDocument"
 import { downloadPdf, PDF_ERROR_MESSAGE } from "../../pdf/shared/downloadPdf"
@@ -57,13 +58,9 @@ export function CalendarsPage() {
   const lifeEvents = useLifeEvents()
   const { session } = useAuth()
   const schoolZone = schoolZoneOf(session?.user ?? null)
-  // Chargées seulement quand le PDF les affiche : mensuel ou annuel, en français, case cochée.
-  const showsSchoolHolidays =
-    settings.includeSchoolHolidays &&
-    settings.format !== "weekly" &&
-    showsFrenchContent(settings.language)
+  // Chargées seulement quand le PDF s'en sert : pour les tracer ou pour les horaires de la piscine.
   const schoolHolidays = useSchoolHolidays(
-    showsSchoolHolidays ? calendarPeriod(settings) : null,
+    needsSchoolHolidays(settings) ? calendarPeriod(settings) : null,
     schoolZone,
   )
   const activePreset = PRESETS.find(preset => preset.name === activeTemplate)
@@ -143,7 +140,10 @@ export function CalendarsPage() {
             variantColor="warning"
             title="Vacances scolaires indisponibles"
           >
-            {schoolHolidays.loadError} Le PDF se génère sans elles.
+            {schoolHolidays.loadError} Le PDF se génère sans elles
+            {settings.includeSchedules && settings.format === "monthly"
+              ? ", avec les horaires de piscine hors vacances."
+              : "."}
           </Alert>
         )}
 
