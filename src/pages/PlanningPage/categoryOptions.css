@@ -1,0 +1,14 @@
+/* Groupe d'options d'une case par catégorie, côte à côte : le choix de la
+   catégorie d'une tâche (TaskFields) et le filtre du planning (CategoryFilter). */
+.category-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.category-options legend {
+  margin-bottom: 0.3rem;
+}

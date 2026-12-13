@@ -1,6 +1,10 @@
 import { useState } from "react"
 import { addDays, todayIso } from "../../dates"
-import { DEFAULT_TASK_CATEGORY } from "../../planning/categories"
+import {
+  categoryLabel,
+  DEFAULT_TASK_CATEGORY,
+  type TaskCategory,
+} from "../../planning/categories"
 import { neighborsOf } from "../../planning/order"
 import { EXTENSION_DAYS, initialRange } from "../../planning/range"
 import { duplicateDraft } from "../../planning/taskDates"
@@ -10,7 +14,9 @@ import { longDayTitle, taskPeriod } from "../../planning/wording"
 import { Alert } from "../../shared/Alert/Alert"
 import { Card } from "../../shared/Card/Card"
 import { useToast } from "../../shared/Toast/useToast"
+import { usePersistentState } from "../../shared/usePersistentState"
 import { isSupabaseConfigured } from "../../supabase/client"
+import { CategoryFilter } from "./components/CategoryFilter/CategoryFilter"
 import { PlanningGrid } from "./components/PlanningGrid/PlanningGrid"
 import { TaskDialog } from "./components/TaskDialog/TaskDialog"
 import "./PlanningPage.css"
@@ -78,6 +84,11 @@ function PlanningCard() {
   const planning = usePlanning(range)
   const { toast, showToast } = useToast()
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
+  // Les catégories masquées plutôt que les affichées : une catégorie ajoutée
+  // plus tard s'affiche d'office. Préférence d'affichage propre à l'appareil.
+  const [hiddenCategories, setHiddenCategories] = usePersistentState<
+    TaskCategory[]
+  >("planning.hiddenCategories", [])
 
   if (!planning.loaded) {
     if (planning.loadError === null) {
@@ -90,16 +101,31 @@ function PlanningCard() {
     )
   }
 
+  const shownTasks = planning.tasks.filter(
+    task => !hiddenCategories.includes(task.category),
+  )
+
+  // Une tâche enregistrée dans une catégorie masquée disparaît du planning :
+  // le toast le dit, pour qu'on ne la croie pas perdue.
+  function hiddenNotice(task: PlanningTask): string {
+    return hiddenCategories.includes(task.category)
+      ? ` Catégorie ${categoryLabel(task.category)} masquée : elle n'apparaît pas dans le planning.`
+      : ""
+  }
+
   async function add(draft: PlanningTaskDraft) {
     const saved = await planning.saveTask(draft)
     setDialog(null)
-    showToast("success", `« ${saved.title} » ajouté ${taskPeriod(saved)}.`)
+    showToast(
+      "success",
+      `« ${saved.title} » ajouté ${taskPeriod(saved)}.${hiddenNotice(saved)}`,
+    )
   }
 
   async function saveEditing(draft: PlanningTaskDraft) {
     const saved = await planning.saveTask(draft)
     setDialog(null)
-    showToast("success", `« ${saved.title} » enregistré.`)
+    showToast("success", `« ${saved.title} » enregistré.${hiddenNotice(saved)}`)
   }
 
   async function undoRemove(task: PlanningTask) {
@@ -169,7 +195,7 @@ function PlanningCard() {
       showToast("error", (caught as Error).message)
       return
     }
-    showToast("success", dropMessage(task, saved, planning.tasks), {
+    showToast("success", dropMessage(task, saved, shownTasks), {
       label: "Annuler",
       onClick: () => undoDrop(task),
     })
@@ -197,6 +223,10 @@ function PlanningCard() {
         autre jour, ou avant ou après une autre (au doigt : appui long), et tire
         son bord du bas pour l'étendre sur plusieurs jours.
       </p>
+      <CategoryFilter
+        hiddenCategories={hiddenCategories}
+        onChange={setHiddenCategories}
+      />
       {/* Échec du chargement des jours ajoutés : le planning déjà chargé
           reste affiché. */}
       {planning.loadError !== null && (
@@ -215,7 +245,7 @@ function PlanningCard() {
       <PlanningGrid
         range={range}
         today={today}
-        tasks={planning.tasks}
+        tasks={shownTasks}
         onAddOnDay={day => setDialog({ kind: "add", day })}
         onOpenTask={task => setDialog({ kind: "edit", task })}
         onDuplicateTask={duplicate}

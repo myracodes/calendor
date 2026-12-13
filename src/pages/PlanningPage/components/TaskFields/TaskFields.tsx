@@ -1,7 +1,8 @@
 import { useId } from "react"
 import { TASK_CATEGORIES } from "../../../../planning/categories"
 import type { PlanningTaskDraft } from "../../../../planning/types"
-import "../../taskCategories.css"
+import { CategorySwatch } from "../CategorySwatch/CategorySwatch"
+import "../../categoryOptions.css"
 import "./TaskFields.css"
 
 interface TaskFieldsProps {
@@ -33,7 +34,7 @@ export function TaskFields({ draft, onChange }: TaskFieldsProps) {
           onChange={e => onChange({ ...draft, title: e.target.value })}
         />
       </label>
-      <fieldset className="task-fields-full-line task-fields-categories">
+      <fieldset className="task-fields-full-line category-options">
         <legend>Catégorie</legend>
         {TASK_CATEGORIES.map(category => (
           <label key={category.id} className="checkbox-option">
@@ -44,10 +45,7 @@ export function TaskFields({ draft, onChange }: TaskFieldsProps) {
               checked={draft.category === category.id}
               onChange={() => onChange({ ...draft, category: category.id })}
             />
-            <span
-              className={`task-fields-swatch task-category--${category.id}`}
-              aria-hidden="true"
-            />
+            <CategorySwatch category={category.id} />
             {category.label}
           </label>
         ))}

@@ -5,6 +5,8 @@ export const TASK_CATEGORIES = [
   { id: "work", label: "Pro" },
   { id: "medical", label: "Médical" },
   { id: "personal", label: "Perso" },
+  { id: "sport", label: "Sport" },
+  { id: "travel", label: "Voyages" },
   { id: "off", label: "Off" },
 ] as const
 
@@ -14,7 +16,7 @@ export type TaskCategory = (typeof TASK_CATEGORIES)[number]["id"]
 /** Catégorie d'une nouvelle tâche, avant qu'on en choisisse une autre. */
 export const DEFAULT_TASK_CATEGORY: TaskCategory = "personal"
 
-/** « Pro », « Médical », « Perso », « Off » : le nom affiché d'une catégorie. */
+/** « Pro », « Médical », « Perso », « Voyages »… : le nom affiché d'une catégorie. */
 export function categoryLabel(category: TaskCategory): string {
   return (
     TASK_CATEGORIES.find(option => option.id === category)?.label ?? category

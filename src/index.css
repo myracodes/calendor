@@ -45,6 +45,12 @@
   --chart-crimson: #a61941;
   --chart-pink: #e66595;
 
+  /* --- Couleurs propres à des catégories du planning (taskCategories.css) ---
+     Choisies par Myriam. Trop soutenue (cobalt) ou trop claire (leaf) pour
+     porter l'encre : elles ne font que le liseré, le fond en est éclairci. */
+  --cobalt: #0842a0;
+  --leaf-green: #6ea532;
+
   /* --- Gradients réutilisables --- */
   --gradient-rainbow: linear-gradient(
     90deg,
