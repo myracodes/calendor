@@ -14,10 +14,14 @@
 
 /* ===== Layout ===== */
 
+/* Les pages avec aperçu PDF élargissent .app (ex. CvPage.css) ; l'en-tête,
+   lui, garde toujours la largeur habituelle, d'où ces deux variables. */
 .app {
-  max-width: 760px;
+  --app-max-width: 860px;
+  --app-padding-x: 1rem;
+  max-width: var(--app-max-width);
   margin: 0 auto;
-  padding: 1.5rem 1rem 0;
+  padding: 1.5rem var(--app-padding-x) 0;
   min-height: 100vh;
   /* Sur iOS, 100vh compte la barre d'adresse : dvh suit la hauteur réellement visible. */
   min-height: 100dvh;
@@ -28,11 +32,15 @@
 
 /* ===== En-tête ===== */
 
+/* Centré dans .app, à la largeur de contenu habituelle même quand une page
+   avec aperçu PDF élargit .app : max-width compte sans le padding de .app. */
 .app-header {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: calc(var(--app-max-width) - 2 * var(--app-padding-x));
+  margin: 0 auto 1.5rem;
 }
 
 /* Titre de l'app et zone du compte (réglages, déconnexion) sur une même
@@ -52,7 +60,8 @@
 
 @media (min-width: 640px) {
   .app {
-    padding: 2.5rem 1.25rem 0;
+    --app-padding-x: 1.25rem;
+    padding: 2.5rem var(--app-padding-x) 0;
   }
 
   .app-header {
