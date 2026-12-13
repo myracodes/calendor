@@ -134,9 +134,7 @@ function AppContent() {
         </Routes>
 
         <footer className="footer">
-          <p>
-            version {COMMIT_HASH}
-          </p>
+          <p>version {COMMIT_HASH}</p>
         </footer>
       </main>
     </HashRouter>

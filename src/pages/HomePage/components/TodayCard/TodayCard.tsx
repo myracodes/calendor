@@ -42,7 +42,9 @@ export function TodayCard({
     <Card variantColor="sun">
       <div className="today-card-columns">
         <div className="today-card-column">
-          <h2 className="today-card-date" {...dateTapHandlers}>{formatLongDate(now)}</h2>
+          <h2 className="today-card-date" {...dateTapHandlers}>
+            {formatLongDate(now)}
+          </h2>
           <p className="today-card-time">{formatTime(now)}</p>
           {holiday !== undefined && (
             <p className="today-card-holiday">Jour férié : {holiday.name}</p>

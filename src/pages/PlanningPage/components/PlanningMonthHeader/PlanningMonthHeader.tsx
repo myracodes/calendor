@@ -10,7 +10,10 @@ interface PlanningMonthHeaderProps {
 }
 
 /** L'intitulé d'un mois (« Décembre 2026 »), sur une ligne entière au-dessus de ses jours. */
-export function PlanningMonthHeader({ firstDay, row }: PlanningMonthHeaderProps) {
+export function PlanningMonthHeader({
+  firstDay,
+  row,
+}: PlanningMonthHeaderProps) {
   // Exception à la règle "pas de CSS inline" (voir AGENTS.md) : seule la
   // ligne de l'intitulé dans la grille passe par style, tout le dessin reste
   // dans le .css. Le cast est nécessaire, CSSProperties ne connaît pas les
