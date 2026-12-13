@@ -19,20 +19,13 @@
 ## Authentification
 
 - créer les comptes pour les nouvelles users (procédure : docs/ADD_USER.md)
-- gérer la durée de la session
 
 ## Global
 
 - pouvoir injecter les couleurs via des variables dans les svg de src/assets/icons ?
 - gérer les emoji nativement
 - bg image par défaut pour les différents modules, par ex le bujo
-- améliorer la structure des données en BDD
-
 
 ## Idées d'évolutions futures
 
 - accords piano / guitare / ukulele (charts)
-
-## Courrier
-
-- ajouter la prévisualisation
