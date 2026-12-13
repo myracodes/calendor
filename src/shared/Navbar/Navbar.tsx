@@ -14,19 +14,19 @@ interface NavLinkEntry {
 }
 
 export const NAV_LINKS: NavLinkEntry[] = [
-  { to: "/calendars", label: "Calendriers" },
-  { to: "/planning", label: "Planning" },
-  { to: "/budget", label: "Budget" },
-  { to: "/batch-cooking", label: "Batch cooking" },
-  { to: "/courses", label: "Courses" },
-  { to: "/paper-factory", label: "Paper factory" },
-  { to: "/courrier", label: "Courrier" },
-  { to: "/cv", label: "CV", restrictedPage: RESTRICTED_PAGE.CV },
-  { to: "/series", label: "Séries" },
-  { to: "/books", label: "Livres" },
-  { to: "/recommendations", label: "Reco culturelles" },
-  { to: "/gift-ideas", label: "Idées cadeaux" },
-  { to: "/keyboard", label: "Clavier" },
+  { to: "/calendars", label: "📅 Calendriers" },
+  { to: "/planning", label: "📋 Planning" },
+  { to: "/budget", label: "💰 Budget" },
+  { to: "/batch-cooking", label: "🍲 Batch cooking" },
+  { to: "/courses", label: "🛒 Courses" },
+  { to: "/paper-factory", label: "🖨️ Paper factory" },
+  { to: "/courrier", label: "📄 Courrier" },
+  { to: "/cv", label: "👩🏻‍💻 CV", restrictedPage: RESTRICTED_PAGE.CV },
+  { to: "/series", label: "🎥 Séries" },
+  { to: "/books", label: "📚 Livres" },
+  { to: "/recommendations", label: "🎭 Reco culture" },
+  { to: "/gift-ideas", label: "🎁 Idées cadeaux" },
+  { to: "/keyboard", label: "⌨️ Clavier" },
 ]
 
 /**
@@ -34,7 +34,9 @@ export const NAV_LINKS: NavLinkEntry[] = [
  * (voir App.tsx). Hors de NAV_LINKS, ils ne sont jamais retenus comme dernière page
  * (LastPage) : un rechargement ne peut pas les rouvrir.
  */
-const SECRET_NAV_LINKS: NavLinkEntry[] = [{ to: WEIGHT_PATH, label: "Poids" }]
+const SECRET_NAV_LINKS: NavLinkEntry[] = [
+  { to: WEIGHT_PATH, label: "🏋🏻‍♀️ Poids" },
+]
 
 interface NavbarProps {
   /** Affiche les onglets des pages cachées. */

@@ -1,5 +1,5 @@
-/* Sur petit écran : 4 colonnes égales (8 pages = 2 lignes régulières),
-   plutôt qu'un flex-wrap aux largeurs disparates. */
+/* Grille de colonnes égales plutôt qu'un flex-wrap : tous les onglets ont la même
+   taille, quelle que soit la longueur du libellé. Sur petit écran : 4 colonnes. */
 .navbar {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -45,13 +45,14 @@
 
 /* Placé en dernier : doit l'emporter sur le gabarit compact de .navbar-link. */
 @media (min-width: 640px) {
+  /* 7rem : 6 colonnes tiennent dans la largeur max de .app, et les plus longs
+     libellés ("Batch cooking", "Idées cadeaux") restent sur une ligne ; auto-fill
+     retombe à 5 colonnes sur les écrans plus étroits. */
   .navbar {
-    display: flex;
-    flex-wrap: wrap;
+    grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
   }
 
   .navbar-link {
-    padding: 0 1.2rem;
-    font-size: 1rem;
+    padding: 0 0.5rem;
   }
 }
