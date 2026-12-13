@@ -1,0 +1,18 @@
+/* Un jour férié ou un anniversaire : le dessin d'une tâche
+   (PlanningTaskBlock.css), sans rien à saisir ni à glisser */
+.planning-fixed {
+  /* Pas de bouton copie à côté du titre : la largeur de son nom suffit */
+  min-width: 0;
+  cursor: default;
+}
+
+/* Anniversaire : texte blanc (--surface) sur --indigo, à 7,3:1 (AAA). Liseré
+   de l'indigo assombri, pour se détacher du fond comme celui des tâches */
+.planning-fixed--birthday {
+  --category-background: var(--indigo);
+  --category-accent: color-mix(in srgb, var(--indigo) 60%, black);
+}
+
+.planning-fixed--birthday .planning-task-title {
+  color: var(--surface);
+}

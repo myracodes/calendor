@@ -50,6 +50,10 @@
      porter l'encre : elles ne font que le liseré, le fond en est éclairci. */
   --cobalt: #0842a0;
   --leaf-green: #689d30;
+  /* Anniversaires du planning : le rgb(121, 134, 203) demandé, assombri à
+     teinte et saturation égales (HSL 231° 44 % 45 %) pour porter un texte
+     blanc à 7,3:1 (AAA). */
+  --indigo: #404fa5;
 
   /* --- Gradients réutilisables --- */
   --gradient-rainbow: linear-gradient(

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import { useAuth } from "../../auth/useAuth"
 import { addDays, todayIso } from "../../dates"
+import { useLifeEvents } from "../../lifeEvents/useLifeEvents"
 import {
   categoryLabel,
   DEFAULT_TASK_CATEGORY,
@@ -88,6 +89,9 @@ function PlanningCard() {
   const { session } = useAuth()
   const schoolZone = schoolZoneOf(session?.user ?? null)
   const schoolHolidays = useSchoolHolidays(range, schoolZone)
+  // Les anniversaires se saisissent dans l'onglet Anniversaires des
+  // calendriers : le planning ne fait que les afficher.
+  const lifeEvents = useLifeEvents()
   const { toast, showToast } = useToast()
   const [dialog, setDialog] = useState<OpenDialog | null>(null)
   // Les catégories masquées plutôt que les affichées : une catégorie ajoutée
@@ -245,6 +249,11 @@ function PlanningCard() {
           {schoolHolidays.loadError}
         </Alert>
       )}
+      {lifeEvents.loadError !== null && (
+        <Alert variantColor="warning" title="Anniversaires indisponibles">
+          {lifeEvents.loadError}
+        </Alert>
+      )}
 
       <button
         type="button"
@@ -257,6 +266,7 @@ function PlanningCard() {
         range={range}
         today={today}
         tasks={shownTasks}
+        lifeEvents={lifeEvents.entries}
         schoolHolidays={schoolHolidays.holidays}
         schoolZone={schoolZone}
         onAddOnDay={day => setDialog({ kind: "add", day })}

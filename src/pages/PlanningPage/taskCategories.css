@@ -54,7 +54,7 @@
   --category-accent: var(--leaf-green);
 }
 
-/* Off (congés, et jours fériés : PlanningHolidayBlock) : gris, la couleur
+/* Off (congés, et jours fériés : PlanningFixedBlock) : gris, la couleur
    des lignes du thème en fond (encre 9,3:1) et l'encre claire en liseré
    (4,6:1 sur --paper) */
 .task-category--off {

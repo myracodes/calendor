@@ -3,7 +3,7 @@ import plusIcon from "../../../../assets/icons/plus.svg"
 import { WEEKDAY } from "../../../../constants/weekdays"
 import { weekdayOfIso } from "../../../../dates"
 import { longDay, shortDay } from "../../../../planning/wording"
-import { PlanningHolidayBlock } from "../PlanningHolidayBlock/PlanningHolidayBlock"
+import { PlanningFixedBlock } from "../PlanningFixedBlock/PlanningFixedBlock"
 import "./PlanningDayRow.css"
 
 interface PlanningDayRowProps {
@@ -16,14 +16,16 @@ interface PlanningDayRowProps {
   today: string
   /** Nom du jour férié qui tombe ce jour-là, absent sinon. */
   publicHoliday?: string
+  /** Libellés des anniversaires du jour (« 🎂 Maman (63 ans) »), vide s'il n'y en a pas. */
+  birthdays: string[]
   onAdd: () => void
   /** Ses tâches d'un seul jour, dans leur ordre. */
   children: ReactNode
 }
 
 /**
- * La ligne d'un jour : sa date à gauche, puis son jour férié s'il en a un et
- * ses tâches d'un seul jour, qui passent à la ligne quand elles ne tiennent
+ * La ligne d'un jour : sa date à gauche, puis son jour férié et ses
+ * anniversaires s'il en a, et ses tâches d'un seul jour, qui passent à la ligne quand elles ne tiennent
  * plus en largeur. Tout autour d'elles, un clic ouvre l'ajout d'une tâche ce
  * jour-là.
  */
@@ -33,6 +35,7 @@ export function PlanningDayRow({
   firstOfMonth,
   today,
   publicHoliday,
+  birthdays,
   onAdd,
   children,
 }: PlanningDayRowProps) {
@@ -70,8 +73,11 @@ export function PlanningDayRow({
       </button>
       <div className="planning-day-tasks">
         {publicHoliday !== undefined && (
-          <PlanningHolidayBlock name={publicHoliday} />
+          <PlanningFixedBlock kind="holiday" label={publicHoliday} />
         )}
+        {birthdays.map(birthday => (
+          <PlanningFixedBlock key={birthday} kind="birthday" label={birthday} />
+        ))}
         {children}
       </div>
     </div>

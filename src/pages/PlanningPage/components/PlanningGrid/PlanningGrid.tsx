@@ -1,4 +1,6 @@
 import { type CSSProperties, useRef } from "react"
+import type { LifeEventEntry } from "../../../../lifeEvents/types"
+import { birthdaysIn } from "../../../../planning/birthdays"
 import { gridRowsOf, startsMonth } from "../../../../planning/gridRows"
 import { layoutTasks, type TaskPlacement } from "../../../../planning/layout"
 import { publicHolidaysIn } from "../../../../planning/publicHolidays"
@@ -23,6 +25,8 @@ interface PlanningGridProps {
   range: DayRange
   today: string
   tasks: PlanningTask[]
+  /** Anniversaires et décès du compte : les anniversaires s'affichent sur leur jour. */
+  lifeEvents: LifeEventEntry[]
   /** Vacances scolaires de la fenêtre, en bande le long des dates. */
   schoolHolidays: SchoolHoliday[]
   /** Leur zone, rappelée dans leur nom. */
@@ -38,13 +42,14 @@ interface PlanningGridProps {
 
 /**
  * Le planning : l'intitulé de chaque mois sur sa propre ligne, une ligne par
- * jour avec son jour férié et ses tâches d'un seul jour, et à droite les
+ * jour avec son jour férié, ses anniversaires et ses tâches d'un seul jour, et à droite les
  * tâches de plusieurs jours, sur la hauteur de leurs jours.
  */
 export function PlanningGrid({
   range,
   today,
   tasks,
+  lifeEvents,
   schoolHolidays,
   schoolZone,
   onAddOnDay,
@@ -80,6 +85,7 @@ export function PlanningGrid({
     range,
   )
   const publicHolidays = publicHolidaysIn(range)
+  const birthdays = birthdaysIn(lifeEvents, range)
   const days = daysOf(range)
   const { monthHeaders, dayRows } = gridRowsOf(days)
 
@@ -130,6 +136,7 @@ export function PlanningGrid({
             firstOfMonth={startsMonth(day, index)}
             today={today}
             publicHoliday={publicHolidays.get(day)}
+            birthdays={birthdays.get(day) ?? []}
             onAdd={() => onAddOnDay(day)}
           >
             {singleDayTasks.get(day)?.map(task => taskBlock(task))}

@@ -11,11 +11,6 @@
 
 - export PDF d'un résumé des activités : bouton « Exporter » qui ouvre un écran avec la période (du / au) et les types à inclure (un, plusieurs ou tous) ; mise en page du PDF à définir
 - export CSV des tâches : une colonne par catégorie
-- (plus tard) anniversaires dans le planning, couleur #404fa5 : la rgb(121, 134, 203) demandée, assombrie à teinte et saturation égales (HSL 231° 44 % 45 %) pour un texte blanc à 7,3:1 (AAA) ; à ajouter comme token. À préciser : modifiables / déplaçables, ou affichés seulement ?
-
-## Authentification
-
-- créer les comptes pour les nouvelles users (procédure : docs/ADD_USER.md)
 
 ## Global
 

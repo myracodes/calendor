@@ -1,5 +1,5 @@
 -- Anniversaires et décès (onglet Anniversaires de la page Calendriers, affichés
--- sur les calendriers et sur l'accueil) : une ligne par date à fêter, propre à
+-- sur les calendriers, l'accueil et le planning) : une ligne par date à fêter, propre à
 -- chaque compte.
 -- À exécuter une fois dans le SQL editor du dashboard Supabase.
 
