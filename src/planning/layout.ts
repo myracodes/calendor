@@ -1,7 +1,8 @@
 // Placement des tâches dans la grille du planning : une ligne par jour. Les
 // tâches d'un seul jour se suivent dans leur ligne, qui grandit quand elles
-// ne tiennent plus en largeur ; celles de plusieurs jours sont à droite,
-// chacune dans sa colonne (son « couloir »), qu'elle garde sur toute sa durée.
+// ne tiennent plus en largeur ; celles de plusieurs jours sont entre les
+// dates et elles, chacune dans sa colonne (son « couloir »), qu'elle garde sur
+// toute sa durée.
 
 import { dayNumber } from "../dates"
 import type { DayRange } from "./range"
@@ -28,7 +29,7 @@ export interface TaskPlacement extends VisibleDays {
   lane: number
 }
 
-/** Sur plusieurs jours : dans une colonne à droite, plutôt que dans la ligne de son jour. */
+/** Sur plusieurs jours : dans une colonne à côté des dates, plutôt que dans la ligne de son jour. */
 export function isMultiDay(task: TaskDates): boolean {
   return task.startDate !== task.endDate
 }

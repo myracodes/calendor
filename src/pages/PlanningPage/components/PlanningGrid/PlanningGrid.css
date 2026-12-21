@@ -4,20 +4,19 @@
   overflow-x: auto;
 }
 
-/* La grille : la colonne des dates, celle des tâches d'un seul jour (qui
-   passent à la ligne quand elles ne tiennent plus), puis une colonne par
-   tâche de plusieurs jours en cours en même temps (--lane-count), à la
-   largeur de la plus large. Une ligne par intitulé de mois, puis par jour
-   (PlanningDayRow, qui fixe sa hauteur minimale et grandit avec ses
-   tâches) */
+/* La grille : la colonne des dates, une colonne par tâche de plusieurs
+   jours en cours en même temps (--lane-count), à la largeur de la plus
+   large, au plus près des dates, puis celle des tâches d'un seul jour (qui
+   passent à la ligne quand elles ne tiennent plus). Une ligne par intitulé
+   de mois, puis par jour (PlanningDayRow, qui fixe sa hauteur minimale et
+   grandit avec ses tâches) */
 .planning-grid {
   display: grid;
   /* 8rem au moins pour les tâches d'un seul jour : une tâche, et la place
      libre au bout de sa ligne pour en ajouter une autre */
-  grid-template-columns: max-content minmax(8rem, 1fr) repeat(
-      var(--lane-count),
-      max-content
-    );
+  grid-template-columns:
+    max-content repeat(var(--lane-count), max-content)
+    minmax(8rem, 1fr);
   grid-auto-rows: auto;
   /* Largeur de la bande des vacances scolaires, et de la marge que lui
      laissent les dates (PlanningSchoolHoliday, PlanningDayRow) */

@@ -63,9 +63,8 @@ export function PlanningTaskBlock({
       : ({
           "--first-row": rows.first,
           "--row-span": rows.last - rows.first + 1,
-          // + 3 : la grille commence par la colonne des dates, puis celle des
-          // tâches d'un seul jour.
-          "--lane-column": placement.lane + 3,
+          // + 2 : la grille commence par la colonne des dates.
+          "--lane-column": placement.lane + 2,
         } as CSSProperties)
 
   const classes = [

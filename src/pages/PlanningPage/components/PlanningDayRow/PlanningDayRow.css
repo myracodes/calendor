@@ -1,7 +1,7 @@
 /* La ligne d'un jour (--day-row), sur toute la largeur de la grille : elle
    reprend ses colonnes (subgrid) pour caler sa date dans la 1re colonne, et
-   ses tâches d'un seul jour par-dessus sa zone d'ajout dans la 2e ; sa
-   hauteur suit ses tâches */
+   ses tâches d'un seul jour par-dessus sa zone d'ajout dans la dernière ;
+   sa hauteur suit ses tâches */
 .planning-day {
   grid-row: var(--day-row);
   grid-column: 1 / -1;
@@ -47,11 +47,13 @@
   font-weight: 700;
 }
 
-/* La zone d'ajout : toute la colonne des tâches d'un seul jour, sous elles,
-   sans l'allure d'un bouton ; le + n'apparaît qu'au survol ou au clavier */
+/* La zone d'ajout : toute la ligne après la date, sous les tâches (colonnes
+   des tâches de plusieurs jours comprises, vides les jours qui n'en ont
+   pas), sans l'allure d'un bouton ; le + n'apparaît qu'au survol ou au
+   clavier */
 .planning-day-add {
   grid-row: 1;
-  grid-column: 2;
+  grid-column: 2 / -1;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -91,7 +93,8 @@
    la zone d'ajout. */
 .planning-day-tasks {
   grid-row: 1;
-  grid-column: 2;
+  /* La dernière colonne, après celles des tâches de plusieurs jours */
+  grid-column: -2 / -1;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
