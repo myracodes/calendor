@@ -22,4 +22,7 @@
   /* Largeur de la bande des vacances scolaires, et de la marge que lui
      laissent les dates (PlanningSchoolHoliday, PlanningDayRow) */
   --school-holiday-width: 1.1rem;
+  /* Retrait à gauche des dates et des noms de mois, alignés entre eux :
+     la place de la bande des vacances, même les jours qui n'en ont pas */
+  --day-label-inset: calc(var(--school-holiday-width) + 0.4rem);
 }

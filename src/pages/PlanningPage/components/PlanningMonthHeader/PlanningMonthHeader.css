@@ -5,7 +5,9 @@
   grid-row: var(--month-row);
   grid-column: 1 / -1;
   margin: 0;
-  padding: 1rem 0 0.25rem;
+  /* Retrait à gauche : la bande des vacances scolaires qui passe d'un mois
+     à l'autre ne cache pas le nom du mois */
+  padding: 1rem 0 0.25rem var(--day-label-inset);
   font-size: 1rem;
   font-weight: 400;
   border-bottom: 2px solid var(--accent-strong);

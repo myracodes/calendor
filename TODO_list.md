@@ -11,7 +11,6 @@
 
 - export PDF d'un résumé des activités : bouton « Exporter » qui ouvre un écran avec la période (du / au) et les types à inclure (un, plusieurs ou tous) ; mise en page du PDF à définir
 - export CSV des tâches : une colonne par catégorie
-- overlap des vacances scolaires sur le nouveau mois à corriger
 - tâche sur plusieurs jours : faire qu'elle soit alignée plutôt à gauche ?
 
 ## Global
