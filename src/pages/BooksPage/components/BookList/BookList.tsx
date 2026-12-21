@@ -83,19 +83,19 @@ type Editing =
     }
 
 interface BookListProps {
-  /** Format de la card : seuls ses livres sont listés, et ceux ajoutés le prennent. */
+  /** Format de l'onglet : seuls ses livres sont listés, et ceux ajoutés le prennent. */
   format: BookFormat
   variantColor: CardVariantColor
   /** Livres et séries de tous les formats, chargés une fois pour la page. */
   library: BookLibrary
-  /** Toast de la page, partagé par les cards : un seul affiché à la fois. */
+  /** Toast de la page, partagé par les onglets : un seul affiché à la fois. */
   showToast: ReturnType<typeof useToast>["showToast"]
 }
 
-// Une card de la page : les livres d'un format, regroupés par année (tomes
-// d'une même série réunis), l'ajout et la modification d'un livre ou d'une
-// série. Les séries sont communes aux formats : leur état tient compte de tous
-// leurs tomes.
+// Un onglet de la page : les livres d'un format, regroupés par année (tomes
+// d'une même série réunis), leur recherche, l'ajout et la modification d'un
+// livre ou d'une série. Les séries sont communes aux formats : leur état tient
+// compte de tous leurs tomes.
 export function BookList({
   format,
   variantColor,
@@ -344,8 +344,6 @@ export function BookList({
 
   return (
     <Card variantColor={variantColor}>
-      <h2>{wording.cardTitle}</h2>
-
       <AddBookForm
         format={format}
         form={newBook}

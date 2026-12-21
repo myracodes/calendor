@@ -1,4 +1,4 @@
-/** Livre papier ou livre audio : même suivi, une card chacun sur la page. */
+/** Livre papier ou livre audio : même suivi, un onglet chacun sur la page. */
 export type BookFormat = "print" | "audio"
 
 /** Avis sur une lecture : aimée, mitigée ou pas aimée (voir ratings.ts). */
