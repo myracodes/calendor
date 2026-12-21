@@ -6,10 +6,13 @@
 
 /* La grille : la colonne des dates, une colonne par tâche de plusieurs
    jours en cours en même temps (--lane-count), à la largeur de la plus
-   large, au plus près des dates, puis celle des tâches d'un seul jour (qui
-   passent à la ligne quand elles ne tiennent plus). Une ligne par intitulé
-   de mois, puis par jour (PlanningDayRow, qui fixe sa hauteur minimale et
-   grandit avec ses tâches) */
+   large, au plus près des dates, puis le reste de la largeur. Les tâches
+   d'un seul jour (qui passent à la ligne quand elles ne tiennent plus)
+   commencent après les colonnes occupées ce jour-là (PlanningDayRow) : leur
+   largeur ne compte que dans la dernière colonne, la seule flexible, et
+   n'élargit pas les autres. Une ligne par intitulé de mois, puis par jour
+   (PlanningDayRow, qui fixe sa hauteur minimale et grandit avec ses
+   tâches) */
 .planning-grid {
   display: grid;
   /* 8rem au moins pour les tâches d'un seul jour : une tâche, et la place

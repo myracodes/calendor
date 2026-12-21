@@ -18,6 +18,8 @@ interface PlanningDayRowProps {
   publicHoliday?: string
   /** Libellés des anniversaires du jour (« 🎂 Maman (63 ans) »), vide s'il n'y en a pas. */
   birthdays: string[]
+  /** Couloirs des tâches de plusieurs jours occupés ce jour-là (voir lanesUsedOn), que ses tâches laissent à leur gauche. */
+  lanesBefore: number
   onAdd: () => void
   /** Ses tâches d'un seul jour, dans leur ordre. */
   children: ReactNode
@@ -25,8 +27,10 @@ interface PlanningDayRowProps {
 
 /**
  * La ligne d'un jour : sa date à gauche, puis son jour férié et ses
- * anniversaires s'il en a, et ses tâches d'un seul jour, qui passent à la ligne quand elles ne tiennent
- * plus en largeur. Tout autour d'elles, un clic ouvre l'ajout d'une tâche ce
+ * anniversaires s'il en a, et ses tâches d'un seul jour, qui passent à la
+ * ligne quand elles ne tiennent plus en largeur. Ils commencent après les
+ * tâches de plusieurs jours en cours ce jour-là, ou juste après la date s'il
+ * n'y en a pas. Tout autour d'elles, un clic ouvre l'ajout d'une tâche ce
  * jour-là.
  */
 export function PlanningDayRow({
@@ -36,6 +40,7 @@ export function PlanningDayRow({
   today,
   publicHoliday,
   birthdays,
+  lanesBefore,
   onAdd,
   children,
 }: PlanningDayRowProps) {
@@ -51,11 +56,15 @@ export function PlanningDayRow({
     .filter(Boolean)
     .join(" ")
 
-  // Exception à la règle "pas de CSS inline" (voir AGENTS.md) : seule la
-  // ligne du jour dans la grille passe par style, tout le dessin reste dans
-  // le .css. Le cast est nécessaire, CSSProperties ne connaît pas les
-  // variables CSS.
-  const rowStyle = { "--day-row": row } as CSSProperties
+  // Exception à la règle "pas de CSS inline" (voir AGENTS.md) : seules la
+  // ligne du jour dans la grille et la colonne où commencent ses tâches
+  // passent par style, tout le dessin reste dans le .css. Le cast est
+  // nécessaire, CSSProperties ne connaît pas les variables CSS.
+  const rowStyle = {
+    "--day-row": row,
+    // + 2 : la grille commence par la colonne des dates.
+    "--tasks-column": lanesBefore + 2,
+  } as CSSProperties
 
   return (
     // data-planning-day : dit à useTaskDrag sur quel jour est le pointeur.

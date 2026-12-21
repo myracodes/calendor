@@ -1,8 +1,9 @@
-// Placement des tâches dans la grille du planning : une ligne par jour. Les
-// tâches d'un seul jour se suivent dans leur ligne, qui grandit quand elles
-// ne tiennent plus en largeur ; celles de plusieurs jours sont entre les
-// dates et elles, chacune dans sa colonne (son « couloir »), qu'elle garde sur
-// toute sa durée.
+// Placement des tâches dans la grille du planning : une ligne par jour. Celles
+// de plusieurs jours sont juste après les dates, chacune dans sa colonne (son
+// « couloir »), qu'elle garde sur toute sa durée. Celles d'un seul jour se
+// suivent dans leur ligne, qui grandit quand elles ne tiennent plus en
+// largeur : à droite des couloirs occupés ce jour-là, ou dès le premier
+// couloir les jours qui n'en ont pas.
 
 import { dayNumber } from "../dates"
 import type { DayRange } from "./range"
@@ -29,7 +30,7 @@ export interface TaskPlacement extends VisibleDays {
   lane: number
 }
 
-/** Sur plusieurs jours : dans une colonne à côté des dates, plutôt que dans la ligne de son jour. */
+/** Sur plusieurs jours : dans un couloir à côté des dates, plutôt que dans la ligne de son jour. */
 export function isMultiDay(task: TaskDates): boolean {
   return task.startDate !== task.endDate
 }
@@ -99,4 +100,26 @@ export function layoutTasks(
     placements,
     laneCount: Math.max(1, laneEnds.length),
   }
+}
+
+/**
+ * Nombre de couloirs que les tâches d'un seul jour laissent à leur gauche ce
+ * jour-là : jusqu'au dernier couloir occupé (0 s'il n'y en a pas). Un
+ * couloir libre avant un couloir occupé reste vide : les tâches d'un seul
+ * jour se posent après les couloirs, jamais entre eux.
+ */
+export function lanesUsedOn(
+  placements: TaskPlacement[],
+  dayIndex: number,
+): number {
+  return Math.max(
+    0,
+    ...placements
+      .filter(
+        placement =>
+          placement.firstDayIndex <= dayIndex &&
+          dayIndex <= placement.lastDayIndex,
+      )
+      .map(placement => placement.lane + 1),
+  )
 }

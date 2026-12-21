@@ -2,7 +2,11 @@ import { type CSSProperties, useRef } from "react"
 import type { LifeEventEntry } from "../../../../lifeEvents/types"
 import { birthdaysIn } from "../../../../planning/birthdays"
 import { gridRowsOf, startsMonth } from "../../../../planning/gridRows"
-import { layoutTasks, type TaskPlacement } from "../../../../planning/layout"
+import {
+  lanesUsedOn,
+  layoutTasks,
+  type TaskPlacement,
+} from "../../../../planning/layout"
 import { publicHolidaysIn } from "../../../../planning/publicHolidays"
 import { type DayRange, daysOf } from "../../../../planning/range"
 import { placeSchoolHolidays } from "../../../../planning/schoolHolidays"
@@ -137,6 +141,7 @@ export function PlanningGrid({
             today={today}
             publicHoliday={publicHolidays.get(day)}
             birthdays={birthdays.get(day) ?? []}
+            lanesBefore={lanesUsedOn(placements, index)}
             onAdd={() => onAddOnDay(day)}
           >
             {singleDayTasks.get(day)?.map(task => taskBlock(task))}
