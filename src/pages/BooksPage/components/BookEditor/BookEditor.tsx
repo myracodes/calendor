@@ -4,7 +4,6 @@ import { isDraftComplete, readYearError } from "../../../../books/validation"
 import { EntryForm } from "../../../../shared/EntryForm/EntryForm"
 import { AuthorsField } from "../AuthorsField/AuthorsField"
 import { RatingField } from "../RatingField/RatingField"
-import { TitleAuthorsRow } from "../TitleAuthorsRow/TitleAuthorsRow"
 import { ReadingFields } from "../ReadingFields/ReadingFields"
 
 interface BookEditorProps {
@@ -38,21 +37,19 @@ export function BookEditor({
         onDelete,
       }}
     >
-      <TitleAuthorsRow>
-        <label>
-          Titre
-          <input
-            type="text"
-            value={draft.title}
-            onChange={e => onChange({ ...draft, title: e.target.value })}
-          />
-        </label>
-
-        <AuthorsField
-          authors={draft.authors}
-          onChange={authors => onChange({ ...draft, authors })}
+      <label>
+        Titre
+        <input
+          type="text"
+          value={draft.title}
+          onChange={e => onChange({ ...draft, title: e.target.value })}
         />
-      </TitleAuthorsRow>
+      </label>
+
+      <AuthorsField
+        authors={draft.authors}
+        onChange={authors => onChange({ ...draft, authors })}
+      />
 
       <ReadingFields
         yearLabel={BOOK_FORMAT_WORDING[draft.format].yearLabel}

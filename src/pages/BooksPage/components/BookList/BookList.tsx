@@ -40,6 +40,7 @@ function toDraft(book: Book): BookDraft {
     format: book.format,
     seriesId: book.seriesId,
     volume: book.volume,
+    rating: book.rating,
   }
 }
 
@@ -51,6 +52,7 @@ function toSeriesDraft(series: BookSeries): BookSeriesDraft {
     publishedVolumes: series.publishedVolumes,
     complete: series.complete,
     abandoned: series.abandoned,
+    rating: series.rating,
   }
 }
 
