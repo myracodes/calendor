@@ -46,13 +46,13 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.3rem;
+  gap: 0.4rem;
   white-space: nowrap;
 }
 
 .book-series-item-action img {
-  width: 12px;
-  height: 12px;
+  width: 18px;
+  height: 18px;
 }
 
 /* Dès que la place le permet, les boutons passent sur la ligne des infos. */
@@ -73,6 +73,6 @@
     flex: none;
     width: auto;
     /* Assez large pour « t. 108 » : les boutons s'alignent d'une série à l'autre */
-    min-width: 5rem;
+    min-width: 6.5rem;
   }
 }

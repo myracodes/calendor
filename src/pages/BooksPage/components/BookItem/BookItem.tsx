@@ -34,7 +34,6 @@ export function BookItem({ book, pending, onFinish, onEdit }: BookItemProps) {
           <IconButton
             icon={checkIcon}
             label={`J'ai terminé « ${book.title} »`}
-            size="small"
             busy={pending}
             onClick={onFinish}
           />
@@ -43,7 +42,6 @@ export function BookItem({ book, pending, onFinish, onEdit }: BookItemProps) {
           icon={pencilIcon}
           label={`Modifier « ${book.title} »`}
           variant="secondary"
-          size="small"
           onClick={onEdit}
         />
       </div>

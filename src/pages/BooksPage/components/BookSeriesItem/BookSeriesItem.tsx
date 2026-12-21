@@ -108,7 +108,7 @@ export function BookSeriesItem({
       <div className="book-series-item-actions">
         {status === "reading" && toRead !== null && (
           <ActionButton
-            size="small"
+            size="medium"
             className="book-series-item-action"
             busy={pending}
             aria-label={readNextLabel}
@@ -125,7 +125,6 @@ export function BookSeriesItem({
             icon={plusIcon}
             label={`Nouveau tome de « ${series.name} » paru`}
             variant="secondary"
-            size="small"
             busy={pending}
             onClick={onNewVolumePublished}
           />
@@ -134,7 +133,6 @@ export function BookSeriesItem({
           icon={pencilIcon}
           label={`Modifier la série « ${series.name} »`}
           variant="secondary"
-          size="small"
           onClick={onEdit}
         />
       </div>

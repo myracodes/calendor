@@ -25,7 +25,7 @@ export function AuthorsField({ authors, onChange }: AuthorsFieldProps) {
         // saisie en cours n'est pas perdue au retrait d'une autrice.
         <li key={i} className="row">
           <label className="authors-field-label">
-            {authors.length > 1 ? `Autrice ${i + 1}` : "Autrice"}
+            {authors.length > 1 ? `Autrice ${i + 1}` : "Autrice(s)"}
             <input
               type="text"
               value={author}
