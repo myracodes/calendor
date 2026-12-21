@@ -29,6 +29,13 @@
   font-size: 1rem;
 }
 
+/* Taille small : bouton d'une ligne de liste serrée (tome suivant lu d'une série) */
+.action-button--small {
+  height: var(--control-h-small);
+  padding: 0 0.6rem;
+  font-size: 0.85rem;
+}
+
 /* Action en cours (génération, enregistrement…) */
 .action-button[aria-busy="true"] {
   cursor: wait;
