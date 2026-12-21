@@ -21,6 +21,9 @@ create table public.book_series (
   complete boolean not null default false,
   -- Lecture arrêtée en route
   abandoned boolean not null default false,
+  -- Note de la série entière : aimée ('good'), mitigée ('neutral') ou pas
+  -- aimée ('bad'), vide sans note
+  rating text check (rating in ('good', 'neutral', 'bad')),
   created_at timestamptz not null default now(),
   -- Pas deux séries du même nom pour un même compte : le formulaire d'ajout
   -- retrouve la série par son nom
@@ -48,3 +51,10 @@ grant select, insert, update, delete on public.book_series to authenticated;
 --     select max(volume) from public.books where books.series_id = book_series.id
 --   )
 --   where published_volumes is null;
+
+-- Migration d'une table créée avant les notes (sans la colonne rating) : à
+-- exécuter une fois, seule, dans le SQL editor. Les séries déjà enregistrées
+-- restent sans note.
+--
+-- alter table public.book_series
+--   add column rating text check (rating in ('good', 'neutral', 'bad'));

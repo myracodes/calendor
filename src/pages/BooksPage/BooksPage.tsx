@@ -1,8 +1,17 @@
+import { BOOK_FORMAT_WORDING } from "../../books/bookFormats"
+import type { BookFormat } from "../../books/types"
 import { useBooks } from "../../books/useBooks"
 import { Alert } from "../../shared/Alert/Alert"
+import { type Tab, Tabs } from "../../shared/Tabs/Tabs"
 import { useToast } from "../../shared/Toast/useToast"
+import { usePersistentState } from "../../shared/usePersistentState"
 import { isSupabaseConfigured } from "../../supabase/client"
 import { BookList } from "./components/BookList/BookList"
+
+const FORMAT_TABS: Tab<BookFormat>[] = [
+  { id: "print", label: BOOK_FORMAT_WORDING.print.tabLabel },
+  { id: "audio", label: BOOK_FORMAT_WORDING.audio.tabLabel },
+]
 
 export function BooksPage() {
   // Les livres sont en base : sans Supabase, pas de verrou ni de session,
@@ -16,13 +25,17 @@ export function BooksPage() {
     )
   }
 
-  return <BookCards />
+  return <BookTabs />
 }
 
-// Une card par format, sur les mêmes livres et séries chargés une seule fois.
-function BookCards() {
+// Un onglet par format, sur les mêmes livres et séries chargés une seule fois.
+function BookTabs() {
   const library = useBooks()
   const { toast, showToast } = useToast()
+  const [activeFormat, setActiveFormat] = usePersistentState<BookFormat>(
+    "books.format",
+    "print",
+  )
 
   if (library.loading) return <p className="hint">Chargement des livres…</p>
   if (library.loadError !== null) {
@@ -35,18 +48,30 @@ function BookCards() {
 
   return (
     <>
-      <BookList
-        format="print"
-        variantColor="sun"
-        library={library}
-        showToast={showToast}
+      <Tabs
+        tabs={FORMAT_TABS}
+        active={activeFormat}
+        onSelect={setActiveFormat}
+        ariaLabel="Format des livres"
       />
-      <BookList
-        format="audio"
-        variantColor="sky"
-        library={library}
-        showToast={showToast}
-      />
+      {/* Onglets masqués plutôt que démontés : la recherche, l'ajout ou la
+        modification en cours survivent au passage de l'un à l'autre. */}
+      <div hidden={activeFormat !== "print"}>
+        <BookList
+          format="print"
+          variantColor="sun"
+          library={library}
+          showToast={showToast}
+        />
+      </div>
+      <div hidden={activeFormat !== "audio"}>
+        <BookList
+          format="audio"
+          variantColor="sky"
+          library={library}
+          showToast={showToast}
+        />
+      </div>
       {toast}
     </>
   )

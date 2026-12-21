@@ -2,9 +2,10 @@
 // voir supabase/book_series.sql).
 
 import { requireSupabase } from "../supabase/client"
-import type { BookSeries, BookSeriesDraft } from "./types"
+import type { BookRating, BookSeries, BookSeriesDraft } from "./types"
 
-const COLUMNS = "id, name, authors, published_volumes, complete, abandoned"
+const COLUMNS =
+  "id, name, authors, published_volumes, complete, abandoned, rating"
 
 type BookSeriesRow = {
   id: string
@@ -13,6 +14,7 @@ type BookSeriesRow = {
   published_volumes: number | null
   complete: boolean
   abandoned: boolean
+  rating: BookRating | null
 }
 
 /** Code PostgreSQL d'une violation de contrainte unique (ici : nom déjà pris). */
@@ -26,6 +28,7 @@ function toBookSeries(row: BookSeriesRow): BookSeries {
     publishedVolumes: row.published_volumes,
     complete: row.complete,
     abandoned: row.abandoned,
+    rating: row.rating,
   }
 }
 
@@ -58,6 +61,7 @@ export async function saveBookSeries(
     published_volumes: draft.publishedVolumes,
     complete: draft.complete,
     abandoned: draft.abandoned,
+    rating: draft.rating,
   }
   const table = requireSupabase().from("book_series")
   const { data, error } =

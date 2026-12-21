@@ -97,6 +97,7 @@ export function useBooks() {
       ...reading,
       seriesId: series.id,
       volume,
+      rating: null,
     })
     if (series.publishedVolumes !== null && volume > series.publishedVolumes) {
       await saveSeries({ ...series, publishedVolumes: volume })
@@ -133,6 +134,7 @@ export function useBooks() {
         format,
         seriesId: series.id,
         volume,
+        rating: null,
       })
     }
     if (series.publishedVolumes !== null && last > series.publishedVolumes) {
@@ -161,6 +163,7 @@ export function useBooks() {
         ...reading,
         seriesId: null,
         volume: null,
+        rating: null,
       })
       return { book, series: undefined }
     }
@@ -175,6 +178,7 @@ export function useBooks() {
         publishedVolumes: form.volume,
         complete: false,
         abandoned: false,
+        rating: null,
       }))
     const book = await addVolume(series, form.volume, reading)
     return { book, series }

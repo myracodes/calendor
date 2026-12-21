@@ -1,0 +1,12 @@
+.rating-field {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.rating-field legend {
+  margin-bottom: 0.3rem;
+}

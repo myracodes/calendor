@@ -9,8 +9,8 @@
 
 .icon-button img {
   display: block;
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   margin: auto;
 }
 
@@ -21,6 +21,6 @@
 }
 
 .icon-button--small img {
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
 }

@@ -1,3 +1,8 @@
+/* Toute la largeur : le placeholder dit tout ce qu'on peut chercher */
+.book-list-search {
+  width: 100%;
+}
+
 .book-list-groups {
   display: flex;
   flex-direction: column;

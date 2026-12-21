@@ -4,8 +4,11 @@ import "./ActionButton.css"
 
 export type ActionButtonVariant = "primary" | "secondary"
 
-/** « medium » : pour les boutons posés sur chaque ligne d'une liste, où la taille large étire les lignes. */
-export type ActionButtonSize = Extract<ControlSize, "medium" | "large">
+/**
+ * « medium » : pour les boutons posés sur chaque ligne d'une liste, où la
+ * taille large étire les lignes ; « small » pour une liste serrée.
+ */
+export type ActionButtonSize = ControlSize
 
 interface ActionButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ActionButtonVariant
@@ -31,7 +34,7 @@ export function ActionButton({
   const classes = [
     "action-button",
     variant === "secondary" && "action-button--secondary",
-    size === "medium" && "action-button--medium",
+    size !== "large" && `action-button--${size}`,
     className,
   ]
     .filter(Boolean)

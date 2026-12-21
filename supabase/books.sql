@@ -23,7 +23,10 @@ create table public.books (
   series_id uuid references public.book_series on delete cascade,
   -- Numéro du tome dans sa série
   volume integer check (volume >= 1),
-  -- Date d'ajout : ordonne les livres d'une même année, dans l'ordre d'ajout
+  -- Note d'un livre seul : aimé ('good'), mitigé ('neutral') ou pas aimé
+  -- ('bad'), vide sans note. Un tome n'en a pas : il est noté avec sa série
+  rating text check (rating in ('good', 'neutral', 'bad')),
+  -- Date d'ajout : ordonne les livres d'une même année, le plus récent d'abord
   created_at timestamptz not null default now(),
   constraint books_series_volume_complete
     check ((series_id is null) = (volume is null)),
@@ -91,3 +94,10 @@ grant select, insert, update, delete on public.books to authenticated;
 -- alter table public.books
 --   add column format text not null default 'print'
 --     check (format in ('print', 'audio'));
+
+-- Migration d'une table créée avant les notes (sans la colonne rating) : à
+-- exécuter une fois, seule, dans le SQL editor. Les livres déjà enregistrés
+-- restent sans note.
+--
+-- alter table public.books
+--   add column rating text check (rating in ('good', 'neutral', 'bad'));

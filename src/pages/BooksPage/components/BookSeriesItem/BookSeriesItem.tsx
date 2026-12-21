@@ -16,6 +16,7 @@ import { ActionButton } from "../../../../shared/ActionButton/ActionButton"
 import { IconButton } from "../../../../shared/IconButton/IconButton"
 import { ProgressRing } from "../../../../shared/ProgressRing/ProgressRing"
 import { Tag, type TagVariantColor } from "../../../../shared/Tag/Tag"
+import { RatingEmoji } from "../RatingEmoji/RatingEmoji"
 import "./BookSeriesItem.css"
 
 // Terminée et abandonnée partagent le style neutre : dans les deux cas, la lecture est finie.
@@ -48,9 +49,9 @@ interface BookSeriesItemProps {
 }
 
 /**
- * Une série dans la liste d'une année : les tomes lus cette année-là, son état
- * de lecture, le bouton du moment (tome suivant lu, nouveau tome paru) et
- * l'accès à l'édition.
+ * Une série dans la liste d'une année, sur deux lignes : nom, note et état de
+ * lecture, puis autrices et tomes lus cette année-là ; le bouton du moment
+ * (tome suivant lu, nouveau tome paru) et l'accès à l'édition.
  */
 export function BookSeriesItem({
   series,
@@ -74,8 +75,9 @@ export function BookSeriesItem({
   const inProgressThisYear = yearVolumes.find(volume => volume.inProgress)
   const readNextLabel = `Tome ${toRead} de « ${series.name} » ${wording.doneSingular}`
 
-  // Une seule ligne : l'année de la liste, puis la parution (« 12 parus »).
+  // Une seule ligne : les autrices, l'année de la liste, puis la parution (« 12 parus »).
   const detail = [
+    formatAuthors(series.authors),
     finishedThisYear.length > 0 &&
       `${formatVolumes(finishedThisYear)} ${finishedThisYear.length > 1 ? wording.donePlural : wording.doneSingular} en ${year}`,
     inProgressThisYear !== undefined &&
@@ -98,20 +100,15 @@ export function BookSeriesItem({
       <div>
         <p className="book-series-item-name">
           {series.name}
+          <RatingEmoji rating={series.rating} />
           <Tag variantColor={tag.variantColor}>{tag.label}</Tag>
         </p>
-        <p className="book-series-item-detail">
-          {formatAuthors(series.authors)}
-        </p>
-        {/* Majuscule : la ligne peut commencer par « tome N en cours ». */}
-        <p className="book-series-item-detail book-series-item-year">
-          {detail}
-        </p>
+        <p className="book-series-item-detail">{detail}</p>
       </div>
       <div className="book-series-item-actions">
         {status === "reading" && toRead !== null && (
           <ActionButton
-            size="medium"
+            size="small"
             className="book-series-item-action"
             busy={pending}
             aria-label={readNextLabel}
@@ -128,6 +125,7 @@ export function BookSeriesItem({
             icon={plusIcon}
             label={`Nouveau tome de « ${series.name} » paru`}
             variant="secondary"
+            size="small"
             busy={pending}
             onClick={onNewVolumePublished}
           />
@@ -136,6 +134,7 @@ export function BookSeriesItem({
           icon={pencilIcon}
           label={`Modifier la série « ${series.name} »`}
           variant="secondary"
+          size="small"
           onClick={onEdit}
         />
       </div>

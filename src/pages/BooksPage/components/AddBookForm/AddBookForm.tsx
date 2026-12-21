@@ -12,9 +12,11 @@ import type {
   NewBookForm,
 } from "../../../../books/types"
 import { isNewBookComplete, readYearError } from "../../../../books/validation"
+import { Accordion } from "../../../../shared/Accordion/Accordion"
 import { EntryForm } from "../../../../shared/EntryForm/EntryForm"
 import { AuthorsField } from "../AuthorsField/AuthorsField"
 import { ReadingFields } from "../ReadingFields/ReadingFields"
+import { TitleAuthorsRow } from "../TitleAuthorsRow/TitleAuthorsRow"
 
 interface AddBookFormProps {
   format: BookFormat
@@ -27,9 +29,11 @@ interface AddBookFormProps {
 }
 
 /**
- * Formulaire d'ajout, toujours affiché en haut de la liste. Sans série, c'est
- * un livre seul ; avec une série connue, seul le tome est demandé ; avec un
- * nouveau nom, la série est créée avec ce premier tome.
+ * Formulaire d'ajout, en haut de la liste. Sans série, c'est un livre seul ;
+ * avec une série connue, seul le tome est demandé ; avec un nouveau nom, la
+ * série est créée avec ce premier tome. L'année et « En cours » ont presque
+ * toujours la bonne valeur par défaut : ils sont repliés dans « Plus
+ * d'options ».
  */
 export function AddBookForm({
   format,
@@ -102,34 +106,38 @@ export function AddBookForm({
         )}
       </div>
 
-      {!isVolume && (
-        <label>
-          Titre
-          <input
-            type="text"
-            value={form.title}
-            onChange={e => onChange({ ...form, title: e.target.value })}
-          />
-        </label>
-      )}
-
       {isVolume && existingSeries === undefined && (
         <p className="hint">Nouvelle série : elle sera créée avec ce tome.</p>
       )}
 
-      {/* Une série connue a déjà ses autrices. */}
-      {existingSeries === undefined && (
-        <AuthorsField
-          authors={form.authors}
-          onChange={authors => onChange({ ...form, authors })}
-        />
-      )}
+      <TitleAuthorsRow>
+        {!isVolume && (
+          <label>
+            Titre
+            <input
+              type="text"
+              value={form.title}
+              onChange={e => onChange({ ...form, title: e.target.value })}
+            />
+          </label>
+        )}
 
-      <ReadingFields
-        yearLabel={BOOK_FORMAT_WORDING[format].yearLabel}
-        reading={form}
-        onChange={reading => onChange({ ...form, ...reading })}
-      />
+        {/* Une série connue a déjà ses autrices. */}
+        {existingSeries === undefined && (
+          <AuthorsField
+            authors={form.authors}
+            onChange={authors => onChange({ ...form, authors })}
+          />
+        )}
+      </TitleAuthorsRow>
+
+      <Accordion title="Plus d'options">
+        <ReadingFields
+          yearLabel={BOOK_FORMAT_WORDING[format].yearLabel}
+          reading={form}
+          onChange={reading => onChange({ ...form, ...reading })}
+        />
+      </Accordion>
     </EntryForm>
   )
 }

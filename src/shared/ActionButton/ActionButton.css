@@ -3,7 +3,7 @@
 .action-button {
   width: 100%;
   height: var(--control-h-large);
-  font-size: 1.1rem;
+  font-size: 1rem;
   font-weight: 700;
   background: var(--gradient-rainbow);
   background-size: 200% 100%;

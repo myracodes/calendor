@@ -3,6 +3,8 @@ import type { BookDraft } from "../../../../books/types"
 import { isDraftComplete, readYearError } from "../../../../books/validation"
 import { EntryForm } from "../../../../shared/EntryForm/EntryForm"
 import { AuthorsField } from "../AuthorsField/AuthorsField"
+import { RatingField } from "../RatingField/RatingField"
+import { TitleAuthorsRow } from "../TitleAuthorsRow/TitleAuthorsRow"
 import { ReadingFields } from "../ReadingFields/ReadingFields"
 
 interface BookEditorProps {
@@ -14,7 +16,7 @@ interface BookEditorProps {
   onCancel: () => void
 }
 
-/** Modification d'un livre seul, ouverte dans la liste à sa place : titre, autrices et lecture. */
+/** Modification d'un livre seul, ouverte dans la liste à sa place : titre, autrices, lecture et note. */
 export function BookEditor({
   draft,
   onChange,
@@ -36,24 +38,31 @@ export function BookEditor({
         onDelete,
       }}
     >
-      <label>
-        Titre
-        <input
-          type="text"
-          value={draft.title}
-          onChange={e => onChange({ ...draft, title: e.target.value })}
-        />
-      </label>
+      <TitleAuthorsRow>
+        <label>
+          Titre
+          <input
+            type="text"
+            value={draft.title}
+            onChange={e => onChange({ ...draft, title: e.target.value })}
+          />
+        </label>
 
-      <AuthorsField
-        authors={draft.authors}
-        onChange={authors => onChange({ ...draft, authors })}
-      />
+        <AuthorsField
+          authors={draft.authors}
+          onChange={authors => onChange({ ...draft, authors })}
+        />
+      </TitleAuthorsRow>
 
       <ReadingFields
         yearLabel={BOOK_FORMAT_WORDING[draft.format].yearLabel}
         reading={draft}
         onChange={reading => onChange({ ...draft, ...reading })}
+      />
+
+      <RatingField
+        rating={draft.rating}
+        onChange={rating => onChange({ ...draft, rating })}
       />
     </EntryForm>
   )

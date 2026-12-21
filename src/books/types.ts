@@ -1,5 +1,8 @@
-/** Livre papier ou livre audio : même suivi, une card chacun sur la page. */
+/** Livre papier ou livre audio : même suivi, un onglet chacun sur la page. */
 export type BookFormat = "print" | "audio"
+
+/** Avis sur une lecture : aimée, mitigée ou pas aimée (voir ratings.ts). */
+export type BookRating = "good" | "neutral" | "bad"
 
 export interface Book {
   id: string
@@ -16,7 +19,9 @@ export interface Book {
   seriesId: string | null
   /** Numéro du tome (à partir de 1), null pour un livre seul. */
   volume: number | null
-  /** Date d'ajout (ISO 8601), tenue par la base : ordonne les livres d'une même année, dans l'ordre d'ajout. */
+  /** Note d'un livre seul, null sans note ; toujours null pour un tome, noté avec sa série. */
+  rating: BookRating | null
+  /** Date d'ajout (ISO 8601), tenue par la base : ordonne les livres d'une même année, le plus récent d'abord. */
   createdAt: string
 }
 
@@ -37,6 +42,8 @@ export interface BookSeries {
   complete: boolean
   /** Lecture arrêtée en route. */
   abandoned: boolean
+  /** Note de la série entière, null sans note. */
+  rating: BookRating | null
 }
 
 /** Série en cours d'édition ; id null = pas encore enregistrée. */

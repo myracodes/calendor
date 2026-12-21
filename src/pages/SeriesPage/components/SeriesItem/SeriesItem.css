@@ -45,7 +45,7 @@
 /* Crayon : carré, de la hauteur de .action-button */
 .series-item-edit {
   flex: none;
-  width: 3.25rem;
+  width: var(--control-h-large);
   padding: 0;
 }
 

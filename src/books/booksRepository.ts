@@ -1,10 +1,10 @@
 // Lecture et écriture des livres lus dans Supabase (table `books`, voir supabase/books.sql).
 
 import { requireSupabase } from "../supabase/client"
-import type { Book, BookDraft, BookFormat } from "./types"
+import type { Book, BookDraft, BookFormat, BookRating } from "./types"
 
 const COLUMNS =
-  "id, title, authors, read_year, in_progress, format, series_id, volume, created_at"
+  "id, title, authors, read_year, in_progress, format, series_id, volume, rating, created_at"
 
 type BookRow = {
   id: string
@@ -15,6 +15,7 @@ type BookRow = {
   format: BookFormat
   series_id: string | null
   volume: number | null
+  rating: BookRating | null
   created_at: string
 }
 
@@ -31,6 +32,7 @@ function toBook(row: BookRow): Book {
     format: row.format,
     seriesId: row.series_id,
     volume: row.volume,
+    rating: row.rating,
     createdAt: row.created_at,
   }
 }
@@ -66,6 +68,8 @@ export async function saveBook(draft: BookDraft): Promise<Book> {
     format: draft.format,
     series_id: draft.seriesId,
     volume: draft.volume,
+    // Un tome est noté avec sa série.
+    rating: isVolume ? null : draft.rating,
   }
   const table = requireSupabase().from("books")
   const { data, error } =

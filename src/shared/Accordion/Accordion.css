@@ -19,19 +19,21 @@
   position: relative;
 }
 
-/* Hauteur d'un IconButton (2.5rem = une ligne de 1.5rem + 2 × 0.5rem), pour
+/* Hauteur d'un IconButton medium (une ligne de 1.5rem + le padding), pour
    centrer le titre sur le bouton ; à droite, sa largeur plus 1rem d'écart. */
 .accordion-with-action .accordion-title {
-  padding: 0.5rem 3.5rem 0.5rem 0;
+  padding: calc((var(--control-h-medium) - 1.5rem) / 2)
+    calc(var(--control-h-medium) + 1rem)
+    calc((var(--control-h-medium) - 1.5rem) / 2) 0;
 }
 
-/* Hauteur du titre (2.5rem, voir ci-dessus) : un bouton-icône plus petit
-   (taille small) reste centré sur le titre. */
+/* Hauteur du titre (voir ci-dessus) : un bouton-icône plus petit (taille
+   small) reste centré sur le titre. */
 .accordion-action {
   position: absolute;
   top: 0;
   right: 0;
   display: flex;
   align-items: center;
-  height: 2.5rem;
+  height: var(--control-h-medium);
 }

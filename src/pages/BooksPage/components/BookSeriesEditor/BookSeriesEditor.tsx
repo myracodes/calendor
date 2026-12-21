@@ -7,6 +7,8 @@ import {
 } from "../../../../books/validation"
 import { EntryForm } from "../../../../shared/EntryForm/EntryForm"
 import { AuthorsField } from "../AuthorsField/AuthorsField"
+import { RatingField } from "../RatingField/RatingField"
+import { TitleAuthorsRow } from "../TitleAuthorsRow/TitleAuthorsRow"
 
 interface BookSeriesEditorProps {
   draft: BookSeriesDraft
@@ -57,19 +59,21 @@ export function BookSeriesEditor({
         onDelete,
       }}
     >
-      <label>
-        Nom de la série
-        <input
-          type="text"
-          value={draft.name}
-          onChange={e => onChange({ ...draft, name: e.target.value })}
-        />
-      </label>
+      <TitleAuthorsRow>
+        <label>
+          Nom de la série
+          <input
+            type="text"
+            value={draft.name}
+            onChange={e => onChange({ ...draft, name: e.target.value })}
+          />
+        </label>
 
-      <AuthorsField
-        authors={draft.authors}
-        onChange={authors => onChange({ ...draft, authors })}
-      />
+        <AuthorsField
+          authors={draft.authors}
+          onChange={authors => onChange({ ...draft, authors })}
+        />
+      </TitleAuthorsRow>
 
       <div className="row">
         <label>
@@ -126,6 +130,11 @@ export function BookSeriesEditor({
         />
         Abandonnée
       </label>
+
+      <RatingField
+        rating={draft.rating}
+        onChange={rating => onChange({ ...draft, rating })}
+      />
     </EntryForm>
   )
 }

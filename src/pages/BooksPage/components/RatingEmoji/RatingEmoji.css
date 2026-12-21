@@ -1,0 +1,4 @@
+/* L'emoji suit la taille du titre, sans élargir la ligne */
+.rating-emoji {
+  line-height: 1;
+}

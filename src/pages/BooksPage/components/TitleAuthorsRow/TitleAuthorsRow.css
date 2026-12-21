@@ -1,0 +1,13 @@
+/* Alignés en haut : chaque autrice ajoutée allonge la colonne des autrices
+   vers le bas, le titre reste en face de la première. */
+.title-authors-row {
+  align-items: flex-start;
+}
+
+.title-authors-row > label {
+  flex: 1 1 12rem;
+}
+
+.title-authors-row > .authors-field {
+  flex: 1 1 16rem;
+}
