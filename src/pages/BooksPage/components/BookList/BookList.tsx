@@ -18,7 +18,6 @@ import type {
   NewBookForm,
 } from "../../../../books/types"
 import type { BookLibrary } from "../../../../books/useBooks"
-import { searchBooks } from "../../../../books/search"
 import { groupBooksByYear } from "../../../../books/years"
 import { Accordion } from "../../../../shared/Accordion/Accordion"
 import { Card, type CardVariantColor } from "../../../../shared/Card/Card"
@@ -40,7 +39,6 @@ function toDraft(book: Book): BookDraft {
     format: book.format,
     seriesId: book.seriesId,
     volume: book.volume,
-    rating: book.rating,
   }
 }
 
@@ -52,7 +50,6 @@ function toSeriesDraft(series: BookSeries): BookSeriesDraft {
     publishedVolumes: series.publishedVolumes,
     complete: series.complete,
     abandoned: series.abandoned,
-    rating: series.rating,
   }
 }
 
@@ -83,19 +80,19 @@ type Editing =
     }
 
 interface BookListProps {
-  /** Format de l'onglet : seuls ses livres sont listés, et ceux ajoutés le prennent. */
+  /** Format de la card : seuls ses livres sont listés, et ceux ajoutés le prennent. */
   format: BookFormat
   variantColor: CardVariantColor
   /** Livres et séries de tous les formats, chargés une fois pour la page. */
   library: BookLibrary
-  /** Toast de la page, partagé par les onglets : un seul affiché à la fois. */
+  /** Toast de la page, partagé par les cards : un seul affiché à la fois. */
   showToast: ReturnType<typeof useToast>["showToast"]
 }
 
-// Un onglet de la page : les livres d'un format, regroupés par année (tomes
-// d'une même série réunis), leur recherche, l'ajout et la modification d'un
-// livre ou d'une série. Les séries sont communes aux formats : leur état tient
-// compte de tous leurs tomes.
+// Une card de la page : les livres d'un format, regroupés par année (tomes
+// d'une même série réunis), l'ajout et la modification d'un livre ou d'une
+// série. Les séries sont communes aux formats : leur état tient compte de tous
+// leurs tomes.
 export function BookList({
   format,
   variantColor,
@@ -116,17 +113,11 @@ export function BookList({
   const wording = BOOK_FORMAT_WORDING[format]
   // Formulaire d'ajout, toujours affiché en haut de la liste.
   const [newBook, setNewBook] = useState<NewBookForm>(emptyForm)
-  const [search, setSearch] = useState("")
-  const searching = search.trim() !== ""
   // Livre ou série dont une action est en cours d'enregistrement, pour ne désactiver que ses boutons.
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
   const yearGroups = groupBooksByYear(
-    searchBooks(
-      books.filter(book => book.format === format),
-      seriesList,
-      search,
-    ),
+    books.filter(book => book.format === format),
     seriesList,
   )
   const thisYear = currentYear()
@@ -344,6 +335,8 @@ export function BookList({
 
   return (
     <Card variantColor={variantColor}>
+      <h2>{wording.cardTitle}</h2>
+
       <AddBookForm
         format={format}
         form={newBook}
@@ -353,32 +346,15 @@ export function BookList({
         onAdd={addBook}
       />
 
-      <input
-        type="search"
-        className="book-list-search"
-        aria-label={`Rechercher dans ${wording.collection}`}
-        placeholder="Rechercher un titre, une autrice, une série…"
-        value={search}
-        onChange={e => setSearch(e.target.value)}
-      />
-
-      {searching && yearGroups.length === 0 && (
-        <p className="hint">Aucun livre ne correspond à « {search.trim()} ».</p>
-      )}
-
       {yearGroups.length > 0 && (
         <div className="book-list-groups">
           {yearGroups.map((group, index) => (
             <Fragment key={group.year}>
               {index > 0 && <hr />}
               <Accordion
-                // Remonté au début et à la fin d'une recherche, pour ouvrir
-                // toutes les années qui ont un résultat, puis revenir à
-                // l'année en cours seule.
-                key={`${group.year}-${searching}`}
                 title={`${group.year} · ${plural(group.bookCount, "livre", "livres")} (${plural(group.finishedCount, "terminé", "terminés")})`}
-                // Hors recherche, seule l'année en cours s'ouvre : c'est là que s'ajoutent les livres.
-                defaultOpen={searching || group.year === thisYear}
+                // Seule l'année en cours s'ouvre : c'est là que s'ajoutent les livres.
+                defaultOpen={group.year === thisYear}
               >
                 <ul className="book-list">
                   {group.entries.map(entry => {
