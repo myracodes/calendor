@@ -1,0 +1,21 @@
+.recorded-volumes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Un tome : son numéro et sa lecture à gauche, corbeille calée à droite */
+.recorded-volume {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.recorded-volume-reading {
+  font-size: 0.9rem;
+  color: var(--ink-light);
+}

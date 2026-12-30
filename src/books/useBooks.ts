@@ -106,18 +106,25 @@ export function useBooks() {
   }
 
   /**
-   * Ajuste le nombre de tomes terminés une année donnée, dans un format : les
-   * tomes ajoutés suivent le plus grand enregistré, les tomes retirés sont les
-   * plus grands numéros de l'année. Comme pour addVolume, les tomes parus
+   * Supprime les tomes retirés dans l'éditeur, puis ajuste le nombre de tomes
+   * terminés une année donnée, dans un format : les tomes ajoutés suivent le
+   * plus grand enregistré, les tomes en trop sont les plus grands numéros de
+   * l'année. Comme pour addVolume, les tomes parus
    * suivent si les tomes ajoutés les dépassent.
    */
-  async function setVolumesReadIn(
+  async function updateVolumes(
     series: BookSeries,
+    removedVolumeIds: string[],
     year: number,
     format: BookFormat,
     count: number,
   ): Promise<void> {
-    const volumes = volumesOf(books, series.id)
+    const recorded = volumesOf(books, series.id)
+    const removed = recorded.filter(volume =>
+      removedVolumeIds.includes(volume.id),
+    )
+    for (const volume of removed) await remove(volume.id)
+    const volumes = recorded.filter(volume => !removed.includes(volume))
     const read = volumesReadIn(volumes, year, format)
     for (const extra of read.slice(count).reverse()) {
       await remove(extra.id)
@@ -144,12 +151,17 @@ export function useBooks() {
 
   /**
    * Enregistre le formulaire d'ajout : un livre seul, ou un tome de la série
-   * nommée, créée au passage si elle n'existe pas encore.
+   * nommée, créée au passage si elle n'existe pas encore. `undo` défait tout :
+   * le livre, la série créée avec lui ou les tomes parus qu'il a fait monter.
    */
   async function addFromForm(
     form: NewBookForm,
     format: BookFormat,
-  ): Promise<{ book: Book; series: BookSeries | undefined }> {
+  ): Promise<{
+    book: Book
+    series: BookSeries | undefined
+    undo: () => Promise<void>
+  }> {
     const reading = {
       readYear: form.readYear,
       inProgress: form.inProgress,
@@ -165,10 +177,11 @@ export function useBooks() {
         volume: null,
         rating: null,
       })
-      return { book, series: undefined }
+      return { book, series: undefined, undo: () => remove(book.id) }
     }
+    const existing = findSeriesByName(seriesList, form.seriesName)
     const series =
-      findSeriesByName(seriesList, form.seriesName) ??
+      existing ??
       (await saveSeries({
         id: null,
         name: form.seriesName,
@@ -181,7 +194,18 @@ export function useBooks() {
         rating: null,
       }))
     const book = await addVolume(series, form.volume, reading)
-    return { book, series }
+    async function undo() {
+      if (existing === undefined) {
+        await removeSeries(series.id)
+        return
+      }
+      await remove(book.id)
+      const { publishedVolumes } = existing
+      if (publishedVolumes !== null && form.volume > publishedVolumes) {
+        await saveSeries(existing)
+      }
+    }
+    return { book, series, undo }
   }
 
   return {
@@ -194,7 +218,7 @@ export function useBooks() {
     saveSeries,
     removeSeries,
     addVolume,
-    setVolumesReadIn,
+    updateVolumes,
     addFromForm,
   }
 }

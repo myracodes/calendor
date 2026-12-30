@@ -94,6 +94,8 @@ type Editing =
       draft: BookSeriesDraft
       section: ListSection
       yearReadCount: number
+      /** Tomes retirés dans l'éditeur, supprimés à l'enregistrement. */
+      removedVolumeIds: string[]
     }
 
 interface BookListProps {
@@ -124,7 +126,7 @@ export function BookList({
     saveSeries,
     removeSeries,
     addVolume,
-    setVolumesReadIn,
+    updateVolumes,
     addFromForm,
   } = library
   const wording = BOOK_FORMAT_WORDING[format]
@@ -159,11 +161,12 @@ export function BookList({
     if (
       editing.kind === "series" &&
       editing.draft.id !== null &&
-      editing.yearReadCount !==
-        yearReadCount(
-          seriesList.find(series => series.id === editing.draft.id)!,
-          yearOf(editing.section),
-        )
+      (editing.removedVolumeIds.length > 0 ||
+        editing.yearReadCount !==
+          yearReadCount(
+            seriesList.find(series => series.id === editing.draft.id)!,
+            yearOf(editing.section),
+          ))
     ) {
       return true
     }
@@ -203,6 +206,24 @@ export function BookList({
       draft: toSeriesDraft(series),
       section,
       yearReadCount: yearReadCount(series, yearOf(section)),
+      removedVolumeIds: [],
+    })
+  }
+
+  // Un tome retiré ne compte plus dans le nombre de tomes lus de l'année,
+  // sinon l'enregistrement en ajouterait un autre à sa place.
+  function removeEditedVolume(volume: Book) {
+    if (editing?.kind !== "series") return
+    const countedInYear =
+      !volume.inProgress &&
+      volume.format === format &&
+      volume.readYear === yearOf(editing.section)
+    setEditing({
+      ...editing,
+      removedVolumeIds: [...editing.removedVolumeIds, volume.id],
+      yearReadCount: countedInYear
+        ? Math.max(0, editing.yearReadCount - 1)
+        : editing.yearReadCount,
     })
   }
 
@@ -211,7 +232,7 @@ export function BookList({
   }
 
   async function addBook() {
-    const { book, series } = await addFromForm(newBook, format)
+    const { book, series, undo } = await addFromForm(newBook, format)
     setNewBook(emptyForm())
     const label = bookLabel(book, series)
     showToast(
@@ -219,6 +240,14 @@ export function BookList({
       book.inProgress
         ? `« ${label} » ajouté à ${wording.collection} en cours.`
         : `« ${label} » ajouté à ${wording.collection} de ${book.readYear}.`,
+      {
+        label: "Annuler",
+        onClick: async () => {
+          if (await runPending(book.id, undo)) {
+            showToast("info", `« ${label} » retiré de ${wording.collection}.`)
+          }
+        },
+      },
     )
   }
 
@@ -321,8 +350,9 @@ export function BookList({
       showToast("success", `« ${saved.title} » enregistré.`)
     } else {
       const saved = await saveSeries(editing.draft)
-      await setVolumesReadIn(
+      await updateVolumes(
         saved,
+        editing.removedVolumeIds,
         yearOf(editing.section),
         format,
         editing.yearReadCount,
@@ -404,11 +434,11 @@ export function BookList({
               editing.section === section ? (
                 <BookSeriesEditor
                   draft={editing.draft}
-                  highestVolume={Math.max(
-                    0,
-                    ...allVolumes.map(volume => volume.volume ?? 0),
+                  volumes={allVolumes.filter(
+                    volume => !editing.removedVolumeIds.includes(volume.id),
                   )}
                   volumeCount={allVolumes.length}
+                  onRemoveVolume={removeEditedVolume}
                   onChange={draft => setEditing({ ...editing, draft })}
                   yearReadLabel={`Tomes ${wording.donePlural} en ${year}`}
                   yearReadCount={editing.yearReadCount}
