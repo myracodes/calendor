@@ -58,6 +58,21 @@
   flex-shrink: 0;
 }
 
+/* Plusieurs actions : le message prend toute la première ligne, les boutons
+   passent en dessous. */
+.toast--with-choices {
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.toast--with-choices .toast-message {
+  flex-basis: 100%;
+}
+
+.toast--with-choices .toast-close {
+  margin-left: auto;
+}
+
 @keyframes toast-enter {
   from {
     opacity: 0;

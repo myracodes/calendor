@@ -7,30 +7,36 @@ interface ToastState {
   id: number
   variant: ToastVariant
   message: string
-  action?: ToastAction
+  actions: ToastAction[]
 }
 
 /**
  * État d'un toast pour une page : `showToast` l'affiche (en remplaçant le
- * précédent), avec en option un bouton d'action (« Annuler »…), `toast` est l'élément à rendre n'importe où dans la page.
+ * précédent), avec en option un bouton d'action
+ * (« Annuler »…) ou plusieurs, `toast` est l'élément à rendre n'importe où dans
+ * la page.
  */
 export function useToast(): {
   toast: ReactNode
   showToast: (
     variant: ToastVariant,
     message: string,
-    action?: ToastAction,
+    action?: ToastAction | ToastAction[],
   ) => void
 } {
   const [state, setState] = useState<ToastState | null>(null)
 
   const showToast = useCallback(
-    (variant: ToastVariant, message: string, action?: ToastAction) => {
+    (
+      variant: ToastVariant,
+      message: string,
+      action: ToastAction | ToastAction[] = [],
+    ) => {
       setState(previous => ({
         id: (previous?.id ?? 0) + 1,
         variant,
         message,
-        action,
+        actions: Array.isArray(action) ? action : [action],
       }))
     },
     [],
@@ -41,7 +47,7 @@ export function useToast(): {
       key={state.id}
       variant={state.variant}
       message={state.message}
-      action={state.action}
+      actions={state.actions}
       onClose={() => setState(null)}
     />
   )

@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react"
 import {
   bookLabel,
+  bookSeriesStatus,
   isBeingRead,
   nextVolume,
   volumeInProgress,
@@ -10,10 +11,12 @@ import {
 import { BOOK_FORMAT_WORDING } from "../../../../books/bookFormats"
 import { plural } from "../../../../french"
 import { currentYear } from "../../../../books/readYear"
+import { BOOK_RATING_ORDER, BOOK_RATINGS } from "../../../../books/ratings"
 import type {
   Book,
   BookDraft,
   BookFormat,
+  BookRating,
   BookSeries,
   BookSeriesDraft,
   NewBookForm,
@@ -27,6 +30,7 @@ import {
 } from "../../../../books/years"
 import { Accordion } from "../../../../shared/Accordion/Accordion"
 import { Card, type CardVariantColor } from "../../../../shared/Card/Card"
+import type { ToastAction } from "../../../../shared/Toast/Toast"
 import type { useToast } from "../../../../shared/Toast/useToast"
 import { AddBookForm } from "../AddBookForm/AddBookForm"
 import { BookEditor } from "../BookEditor/BookEditor"
@@ -276,9 +280,42 @@ export function BookList({
     return { ...toDraft(book), inProgress: false, readYear: currentYear() }
   }
 
+  // Fin d'une lecture : « Annuler », précédé des notes tant qu'il n'y en a pas.
+  function showFinishedToast(
+    message: string,
+    undo: ToastAction,
+    rate: ((rating: BookRating) => Promise<void>) | null,
+  ) {
+    if (rate === null) {
+      showToast("success", message, undo)
+      return
+    }
+    showToast("success", `${message} Qu'en as-tu pensé ?`, [
+      ...BOOK_RATING_ORDER.map(rating => ({
+        label: BOOK_RATINGS[rating].emoji,
+        description: BOOK_RATINGS[rating].label,
+        onClick: () => rate(rating),
+      })),
+      undo,
+    ])
+  }
+
+  function showRatedToast(name: string, rating: BookRating) {
+    showToast(
+      "success",
+      `Note de « ${name} » enregistrée : ${BOOK_RATINGS[rating].emoji}`,
+    )
+  }
+
   async function finish(book: Book) {
-    if (!(await runPending(book.id, () => save(finishedDraft(book))))) return
-    showToast("success", `« ${book.title} » terminé.`, {
+    const finished = finishedDraft(book)
+    if (!(await runPending(book.id, () => save(finished)))) return
+    async function rate(rating: BookRating) {
+      if (await runPending(book.id, () => save({ ...finished, rating }))) {
+        showRatedToast(book.title, rating)
+      }
+    }
+    const undo = {
       label: "Annuler",
       // book = le livre avant le clic : on remet sa lecture en cours et son année d'alors.
       onClick: async () => {
@@ -286,7 +323,12 @@ export function BookList({
           showToast("info", `« ${book.title} » est de nouveau en cours.`)
         }
       },
-    })
+    }
+    showFinishedToast(
+      `« ${book.title} » terminé.`,
+      undo,
+      book.rating === null ? rate : null,
+    )
   }
 
   // Le tome en cours est terminé ; sinon le tome suivant est ajouté, lu cette année.
@@ -297,9 +339,13 @@ export function BookList({
     if (volume === null) return
     let undo: () => Promise<unknown> = async () => {}
     let undoMessage = ""
+    let volumesAfter = volumes
     const ok = await runPending(series.id, async () => {
       if (current !== undefined) {
-        await save(finishedDraft(current))
+        const finished = await save(finishedDraft(current))
+        volumesAfter = volumes.map(item =>
+          item.id === finished.id ? finished : item,
+        )
         undo = () => save(toDraft(current))
         undoMessage = `tome ${volume} de nouveau en cours`
       } else {
@@ -308,14 +354,25 @@ export function BookList({
           inProgress: false,
           format,
         })
+        volumesAfter = [...volumes, added]
         undo = () => remove(added.id)
         undoMessage = `tome ${volume} retiré`
       }
     })
     if (!ok) return
-    showToast(
-      "success",
-      `« ${series.name} » : tome ${volume} ${wording.doneSingular}.`,
+    async function rate(rating: BookRating) {
+      const rated = { ...toSeriesDraft(series), rating }
+      if (await runPending(series.id, () => saveSeries(rated))) {
+        showRatedToast(series.name, rating)
+      }
+    }
+    // La note porte sur la série entière : elle n'est proposée qu'au dernier
+    // tome d'une série complète.
+    const toRate =
+      series.rating === null &&
+      bookSeriesStatus(series, volumesAfter) === "finished"
+    showFinishedToast(
+      `« ${series.name} » : tome ${volume} ${wording.doneSingular}.`,
       {
         label: "Annuler",
         onClick: async () => {
@@ -324,6 +381,7 @@ export function BookList({
           }
         },
       },
+      toRate ? rate : null,
     )
   }
 
