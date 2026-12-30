@@ -1,5 +1,5 @@
 import { type FormEvent, type ReactNode, useState } from "react"
-import { ActionButton } from "../ActionButton/ActionButton"
+import { FormActions } from "../FormActions/FormActions"
 import "./EntryForm.css"
 
 interface EntryFormProps {
@@ -80,20 +80,14 @@ export function EntryForm({
 
       {error !== null && <p className="entry-form-error">{error}</p>}
 
-      <div>
-        {deletion !== undefined && (
-          <ActionButton
-            variant="secondary"
-            disabled={busy}
-            onClick={confirmDelete}
-          >
-            {deletion.label}
-          </ActionButton>
-        )}
-        <ActionButton type="submit" busy={busy} disabled={!canSubmit}>
-          {busy ? "Enregistrement…" : submitLabel}
-        </ActionButton>
-      </div>
+      <FormActions
+        submitLabel={submitLabel}
+        canSubmit={canSubmit}
+        busy={busy}
+        deletion={
+          deletion && { label: deletion.label, onDelete: confirmDelete }
+        }
+      />
     </form>
   )
 }

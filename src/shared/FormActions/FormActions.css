@@ -1,0 +1,40 @@
+/* Suppression et enregistrement côte à côte, à parts égales. Conteneur de la
+   requête ci-dessous : c'est la largeur du formulaire qui compte, pas celle de
+   l'écran. */
+.form-actions {
+  container-type: inline-size;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.form-actions .action-button {
+  flex: 1;
+  margin-bottom: 0;
+}
+
+.form-actions img {
+  display: none;
+  width: 18px;
+  height: 18px;
+  margin: auto;
+}
+
+/* Trop étroit pour deux libellés (« Supprimer la personne » est le plus long) :
+   corbeille et coche carrées, calées à droite */
+@container (max-width: 28rem) {
+  .form-actions .action-button {
+    flex: none;
+    width: var(--control-h-medium);
+    height: var(--control-h-medium);
+    padding: 0;
+  }
+
+  .form-actions img {
+    display: block;
+  }
+
+  .form-actions span {
+    display: none;
+  }
+}

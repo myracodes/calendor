@@ -1,7 +1,7 @@
 import { useState } from "react"
 import type { SeriesDraft } from "../../../../series/types"
 import { validateDraft } from "../../../../series/validation"
-import { ActionButton } from "../../../../shared/ActionButton/ActionButton"
+import { FormActions } from "../../../../shared/FormActions/FormActions"
 import { LastWatchedField } from "../LastWatchedField/LastWatchedField"
 import "./SeriesEditor.css"
 
@@ -152,24 +152,17 @@ export function SeriesEditor({
       {validationError !== null && <p className="hint">{validationError}</p>}
       {error !== null && <p className="series-editor-error">{error}</p>}
 
-      <div>
-        {!isNew && (
-          <ActionButton
-            variant="secondary"
-            disabled={busy}
-            onClick={confirmDelete}
-          >
-            Supprimer la série
-          </ActionButton>
-        )}
-        <ActionButton
-          busy={busy}
-          disabled={validationError !== null}
-          onClick={() => run(onSave)}
-        >
-          {busy ? "Enregistrement…" : "Enregistrer"}
-        </ActionButton>
-      </div>
+      <FormActions
+        submitLabel="Enregistrer"
+        canSubmit={validationError === null}
+        busy={busy}
+        onSubmit={() => run(onSave)}
+        deletion={
+          isNew
+            ? undefined
+            : { label: "Supprimer la série", onDelete: confirmDelete }
+        }
+      />
     </div>
   )
 }

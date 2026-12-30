@@ -19,6 +19,7 @@ Pour créer une nouvelle feature, suivre aussi [NEW_FEATURE.md](NEW_FEATURE.md).
 ## Interface
 
 - Préférer, quand c'est possible, le layout le plus léger. Pour un ajout rapide à une liste (un seul champ ou quelques champs courts), mettre le champ et un bouton quick action à côté (`InlineEntryForm` : un `IconButton` + ou coche) plutôt qu'un formulaire avec un grand bouton pleine largeur (`EntryForm` / `ActionButton`), réservé aux formulaires plus riches ou à l'action principale d'une page.
+- Dans un formulaire large, « Supprimer » et « Enregistrer » sont sur une seule ligne, réduits à une corbeille et une coche si la place manque : utiliser `FormActions` (`src/shared/`, déjà inclus dans `EntryForm`), ne pas empiler deux `ActionButton`.
 
 ## Icônes (SVG)
 
