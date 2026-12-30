@@ -19,6 +19,10 @@
 - bg image par défaut pour les différents modules, par ex le bujo
 - chiffrer les données sensibles en base ?
 
+## CV
+
+- màj avec Habits
+
 ## Idées d'évolutions futures
 
 - accords piano / guitare / ukulele (charts)
