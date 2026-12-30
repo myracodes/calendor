@@ -230,17 +230,24 @@ export function CourrierPage() {
           </label>
         </Card>
 
-        <ActionButton variant="secondary" onClick={resetSettings}>
-          Réinitialiser le formulaire
-        </ActionButton>
+        <div className="courrier-actions">
+          <ActionButton
+            variant="secondary"
+            aria-label="Réinitialiser le formulaire"
+            title="Réinitialiser le formulaire"
+            onClick={resetSettings}
+          >
+            Réinitialiser
+          </ActionButton>
 
-        <ActionButton
-          busy={generating}
-          disabled={settings.corps.trim() === ""}
-          onClick={generatePdf}
-        >
-          {generating ? "Génération…" : "Générer le PDF"}
-        </ActionButton>
+          <ActionButton
+            busy={generating}
+            disabled={settings.corps.trim() === ""}
+            onClick={generatePdf}
+          >
+            {generating ? "Génération…" : "Générer le PDF"}
+          </ActionButton>
+        </div>
       </div>
 
       <PdfPreview pdfDocument={courrierDocument} title="Aperçu du courrier" />

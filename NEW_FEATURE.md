@@ -53,7 +53,7 @@ Un réglage propre au compte (et non à une feature) ne crée pas de page : il v
 ## 3. Préférences de design
 
 - Le plus léger possible (voir aussi AGENTS.md, section Interface) : une seule card avec un accordéon par élément plutôt qu'une card par élément ; ajout rapide en une ligne (`InlineEntryForm`).
-- Supprimer et Enregistrer d'un même formulaire : toujours sur une seule ligne (`FormActions`), jamais empilés. Quand les libellés ne tiennent pas, des boutons-icônes avec `aria-label` et infobulle, plutôt qu'un retour à la ligne. Bascule selon la largeur du formulaire (`@container`), pas celle de l'écran.
+- Supprimer et Enregistrer d'un même formulaire : toujours sur une seule ligne (`FormActions`), jamais empilés. Quand les libellés ne tiennent pas, des boutons-icônes avec `aria-label` et infobulle, plutôt qu'un retour à la ligne. Bascule selon la largeur du formulaire (`@container`), pas celle de l'écran. Pour une action de page que l'icône seule n'expliquerait pas (réinitialiser, générer un PDF) : même ligne, mais en gardant des libellés courts. Modèle : `.courrier-actions`.
 - Champ seul d'un ajout rapide : pas de libellé visible, mais un `aria-label` et un exemple en `placeholder`.
 - Variantes d'un même objet sur une page (livres papier / audio) : un onglet chacune (`Tabs`, onglet actif persisté), plutôt qu'une card chacune empilées.
 - Formulaire d'ajout en haut d'une liste : ses champs restent visibles (pas d'accordéon « Ajouter un … ») ; des champs courts qui vont ensemble (titre et autrices) se posent sur la même ligne.

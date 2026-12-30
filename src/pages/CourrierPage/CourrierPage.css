@@ -49,6 +49,21 @@
   }
 }
 
+/* Réinitialiser et Générer côte à côte, de même largeur */
+.courrier-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.courrier-actions .action-button {
+  /* Largeur de « Générer le PDF » : les deux tiennent sur un téléphone de
+     360px, et ne passent à la ligne qu'en dessous. */
+  flex: 1 0 9.5rem;
+  width: auto;
+  margin-bottom: 0;
+}
+
 /* Champ date : l'interrupteur qui l'active se place à côté de son libellé, au-dessus du champ. */
 .courrier-date {
   display: flex;
