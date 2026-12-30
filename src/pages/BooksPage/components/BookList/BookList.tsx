@@ -10,6 +10,7 @@ import {
 } from "../../../../books/bookSeries"
 import { BOOK_FORMAT_WORDING } from "../../../../books/bookFormats"
 import { plural } from "../../../../french"
+import { emptyBookForm } from "../../../../books/newBookForm"
 import { currentYear } from "../../../../books/readYear"
 import { BOOK_RATING_ORDER, BOOK_RATINGS } from "../../../../books/ratings"
 import type {
@@ -28,6 +29,11 @@ import {
   groupBookEntries,
   groupBooksByYear,
 } from "../../../../books/years"
+import {
+  deleteRecommendation,
+  restoreRecommendation,
+} from "../../../../recommendations/recommendationsRepository"
+import type { Recommendation } from "../../../../recommendations/types"
 import { Accordion } from "../../../../shared/Accordion/Accordion"
 import { Card, type CardVariantColor } from "../../../../shared/Card/Card"
 import type { ToastAction } from "../../../../shared/Toast/Toast"
@@ -65,18 +71,6 @@ function toSeriesDraft(series: BookSeries): BookSeriesDraft {
   }
 }
 
-function emptyForm(): NewBookForm {
-  // En cours par défaut : un livre s'ajoute souvent dès qu'on le commence.
-  return {
-    seriesName: "",
-    volume: 1,
-    title: "",
-    authors: [""],
-    readYear: currentYear(),
-    inProgress: true,
-  }
-}
-
 /** Section de la liste : les lectures en cours, ou une année. */
 type ListSection = "reading" | number
 
@@ -108,6 +102,13 @@ interface BookListProps {
   variantColor: CardVariantColor
   /** Livres et séries de tous les formats, chargés une fois pour la page. */
   library: BookLibrary
+  /** Formulaire d'ajout, commun aux onglets. */
+  newBook: NewBookForm
+  onNewBookChange: (form: NewBookForm) => void
+  /** Reco dont vient le livre à ajouter, retirée des recos une fois l'ajout fait. */
+  recommendation: Recommendation | null
+  /** Le livre est ajouté, ou ne vient finalement pas de cette reco. */
+  onRecommendationDone: () => void
   /** Toast de la page, partagé par les onglets : un seul affiché à la fois. */
   showToast: ReturnType<typeof useToast>["showToast"]
 }
@@ -120,6 +121,10 @@ export function BookList({
   format,
   variantColor,
   library,
+  newBook,
+  onNewBookChange,
+  recommendation,
+  onRecommendationDone,
   showToast,
 }: BookListProps) {
   const {
@@ -134,8 +139,6 @@ export function BookList({
     addFromForm,
   } = library
   const wording = BOOK_FORMAT_WORDING[format]
-  // Formulaire d'ajout, toujours affiché en haut de la liste.
-  const [newBook, setNewBook] = useState<NewBookForm>(emptyForm)
   const [search, setSearch] = useState("")
   const searching = search.trim() !== ""
   // Livre ou série dont une action est en cours d'enregistrement, pour ne désactiver que ses boutons.
@@ -237,18 +240,42 @@ export function BookList({
 
   async function addBook() {
     const { book, series, undo } = await addFromForm(newBook, format)
-    setNewBook(emptyForm())
+    onNewBookChange(emptyBookForm())
+    onRecommendationDone()
     const label = bookLabel(book, series)
+    if (recommendation !== null) {
+      try {
+        await deleteRecommendation(recommendation.id)
+      } catch (caught) {
+        showToast(
+          "error",
+          `« ${label} » ajouté, mais toujours dans tes recos : ${(caught as Error).message}`,
+        )
+        return
+      }
+    }
+    async function undoAdd() {
+      await undo()
+      if (recommendation !== null) await restoreRecommendation(recommendation)
+    }
+    const added = book.inProgress
+      ? `« ${label} » ajouté à ${wording.collection} en cours`
+      : `« ${label} » ajouté à ${wording.collection} de ${book.readYear}`
     showToast(
       "success",
-      book.inProgress
-        ? `« ${label} » ajouté à ${wording.collection} en cours.`
-        : `« ${label} » ajouté à ${wording.collection} de ${book.readYear}.`,
+      recommendation === null
+        ? `${added}.`
+        : `${added} et retiré de tes recos.`,
       {
         label: "Annuler",
         onClick: async () => {
-          if (await runPending(book.id, undo)) {
-            showToast("info", `« ${label} » retiré de ${wording.collection}.`)
+          if (await runPending(book.id, undoAdd)) {
+            showToast(
+              "info",
+              recommendation === null
+                ? `« ${label} » retiré de ${wording.collection}.`
+                : `« ${label} » de nouveau dans tes recos.`,
+            )
           }
         },
       },
@@ -534,7 +561,9 @@ export function BookList({
         form={newBook}
         books={books}
         seriesList={seriesList}
-        onChange={setNewBook}
+        recommendation={recommendation}
+        onUnlinkRecommendation={onRecommendationDone}
+        onChange={onNewBookChange}
         onAdd={addBook}
       />
 

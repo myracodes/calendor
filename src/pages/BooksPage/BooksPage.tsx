@@ -1,4 +1,8 @@
+import { useEffect, useState } from "react"
+import { useLocation, useNavigate } from "react-router-dom"
 import { BOOK_FORMAT_WORDING } from "../../books/bookFormats"
+import { BOOKS_PATH, type BooksPageState } from "../../books/booksPath"
+import { emptyBookForm } from "../../books/newBookForm"
 import type { BookFormat } from "../../books/types"
 import { useBooks } from "../../books/useBooks"
 import { Alert } from "../../shared/Alert/Alert"
@@ -36,6 +40,26 @@ function BookTabs() {
     "books.format",
     "print",
   )
+  const location = useLocation()
+  const navigate = useNavigate()
+  // Reco qu'on commence (bouton « Commencer » des recos) : préremplit l'ajout,
+  // et sort des recos une fois le livre enregistré.
+  const [recommendation, setRecommendation] = useState(
+    () => (location.state as BooksPageState | null)?.recommendation ?? null,
+  )
+  // Un seul formulaire pour les deux onglets : on peut passer de l'un à l'autre
+  // pour choisir le format sans ressaisir le livre.
+  const [newBook, setNewBook] = useState(() =>
+    emptyBookForm(recommendation?.title),
+  )
+
+  // Le navigateur garde l'état de navigation : sans ce nettoyage, recharger la
+  // page après l'ajout préremplirait encore le formulaire.
+  useEffect(() => {
+    if (location.state !== null) {
+      navigate(BOOKS_PATH, { replace: true, state: null })
+    }
+  }, [location.state, navigate])
 
   if (library.loading) return <p className="hint">Chargement des livres…</p>
   if (library.loadError !== null) {
@@ -54,13 +78,17 @@ function BookTabs() {
         onSelect={setActiveFormat}
         ariaLabel="Format des livres"
       />
-      {/* Onglets masqués plutôt que démontés : la recherche, l'ajout ou la
-        modification en cours survivent au passage de l'un à l'autre. */}
+      {/* Onglets masqués plutôt que démontés : la recherche ou la modification
+        en cours survivent au passage de l'un à l'autre. */}
       <div hidden={activeFormat !== "print"}>
         <BookList
           format="print"
           variantColor="sun"
           library={library}
+          newBook={newBook}
+          onNewBookChange={setNewBook}
+          recommendation={recommendation}
+          onRecommendationDone={() => setRecommendation(null)}
           showToast={showToast}
         />
       </div>
@@ -69,6 +97,10 @@ function BookTabs() {
           format="audio"
           variantColor="sky"
           library={library}
+          newBook={newBook}
+          onNewBookChange={setNewBook}
+          recommendation={recommendation}
+          onRecommendationDone={() => setRecommendation(null)}
           showToast={showToast}
         />
       </div>

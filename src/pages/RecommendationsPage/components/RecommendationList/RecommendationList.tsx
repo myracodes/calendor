@@ -1,4 +1,6 @@
 import { useState } from "react"
+import { useNavigate } from "react-router-dom"
+import { BOOKS_PATH, type BooksPageState } from "../../../../books/booksPath"
 import { CATEGORY_WORDING } from "../../../../recommendations/categories"
 import { knownRecommenders } from "../../../../recommendations/format"
 import type {
@@ -51,6 +53,7 @@ export function RecommendationList({
 }: RecommendationListProps) {
   const { recommendations, save, remove, restore } = library
   const wording = CATEGORY_WORDING[category]
+  const navigate = useNavigate()
   // Formulaire d'ajout, toujours affiché en haut de la liste.
   const [newDraft, setNewDraft] = useState(() => emptyDraft(category))
   // Reco ouverte dans l'éditeur (une seule à la fois).
@@ -83,6 +86,13 @@ export function RecommendationList({
 
   function cancelEditing() {
     if (canLeaveEditing()) setEditing(null)
+  }
+
+  // La reco n'est retirée qu'une fois le livre ajouté, sur la page Livres.
+  function startBook(recommendation: Recommendation) {
+    if (!canLeaveEditing()) return
+    const state: BooksPageState = { recommendation }
+    navigate(BOOKS_PATH, { state })
   }
 
   async function add() {
@@ -164,6 +174,9 @@ export function RecommendationList({
               ) : (
                 <RecommendationItem
                   recommendation={item}
+                  onStart={
+                    category === "book" ? () => startBook(item) : undefined
+                  }
                   onEdit={() => edit(item)}
                 />
               )}

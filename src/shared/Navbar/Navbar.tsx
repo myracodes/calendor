@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom"
+import { BOOKS_PATH } from "../../books/booksPath"
 import {
   RESTRICTED_PAGE,
   type RestrictedPage,
@@ -23,7 +24,7 @@ export const NAV_LINKS: NavLinkEntry[] = [
   { to: "/courrier", label: "📄 Courrier" },
   { to: "/cv", label: "👩🏻‍💻 CV", restrictedPage: RESTRICTED_PAGE.CV },
   { to: "/series", label: "🎥 Séries" },
-  { to: "/books", label: "📚 Livres" },
+  { to: BOOKS_PATH, label: "📚 Livres" },
   { to: "/recommendations", label: "🎭 Reco culture" },
   { to: "/gift-ideas", label: "🎁 Idées cadeaux" },
   { to: "/keyboard", label: "⌨️ Clavier" },

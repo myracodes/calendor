@@ -3,6 +3,7 @@ import { HashRouter, Link, Navigate, Route, Routes } from "react-router-dom"
 import "./App.css"
 import { AuthProvider } from "./auth/AuthProvider"
 import { useAuth } from "./auth/useAuth"
+import { BOOKS_PATH } from "./books/booksPath"
 import { HOME_PATH } from "./home/homePath"
 import { RESTRICTED_PAGE } from "./pageAccess/restrictedPages"
 import { useAccountPageAccess } from "./pageAccess/useAccountPageAccess"
@@ -114,7 +115,7 @@ function AppContent() {
             }
           />
           <Route path="/series" element={<SeriesPage />} />
-          <Route path="/books" element={<BooksPage />} />
+          <Route path={BOOKS_PATH} element={<BooksPage />} />
           <Route path="/recommendations" element={<RecommendationsPage />} />
           <Route path="/gift-ideas" element={<GiftIdeasPage />} />
           <Route path="/keyboard" element={<KeyboardPage />} />

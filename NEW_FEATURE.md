@@ -93,6 +93,7 @@ Un réglage propre au compte (et non à une feature) ne crée pas de page : il v
 ## 5. Pièges connus
 
 - Onglets : les masquer avec `hidden` plutôt que les démonter, sinon les réglages non persistés d'un onglet se perdent.
+- Valeur passée à une autre page par l'état de navigation (`navigate(path, { state })`) : le navigateur le garde au rechargement. La page d'arrivée le copie dans son état au montage, puis l'efface (`replace: true, state: null`). Modèle : `BooksPage`.
 - Onglet de réglage posé à côté d'onglets de modèles (Anniversaires, à côté des modèles des Calendriers) : il ne touche pas aux réglages du modèle, et revenir au modèle quitté les retrouve tels quels au lieu de réappliquer le modèle. Modèle : `TemplateTabs`.
 - Date qui revient chaque année (anniversaire) : jour et mois séparés, année facultative à part ; le 29 février reste permis (`maxDayOf` de `src/lifeEvents/validation.ts`, avec la même règle en `check` SQL).
 - Composant affiché plusieurs fois avec un `id` ou un `name` (`datalist`, groupe de boutons radio) : le générer avec `useId`.

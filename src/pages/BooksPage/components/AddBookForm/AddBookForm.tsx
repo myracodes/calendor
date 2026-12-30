@@ -12,17 +12,23 @@ import type {
   NewBookForm,
 } from "../../../../books/types"
 import { isNewBookComplete, readYearError } from "../../../../books/validation"
+import type { Recommendation } from "../../../../recommendations/types"
 import { Accordion } from "../../../../shared/Accordion/Accordion"
 import { EntryForm } from "../../../../shared/EntryForm/EntryForm"
 import { AuthorsField } from "../AuthorsField/AuthorsField"
 import { ReadingFields } from "../ReadingFields/ReadingFields"
 import { TitleAuthorsRow } from "../TitleAuthorsRow/TitleAuthorsRow"
+import "./AddBookForm.css"
 
 interface AddBookFormProps {
   format: BookFormat
   form: NewBookForm
   books: Book[]
   seriesList: BookSeries[]
+  /** Reco dont vient le livre, null pour un ajout ordinaire. */
+  recommendation: Recommendation | null
+  /** Garde la reco dans la liste : le livre ajouté n'est finalement pas celui-là. */
+  onUnlinkRecommendation: () => void
   onChange: (form: NewBookForm) => void
   /** Rejetée en cas d'échec : le message s'affiche sous les champs. */
   onAdd: () => Promise<void>
@@ -40,6 +46,8 @@ export function AddBookForm({
   form,
   books,
   seriesList,
+  recommendation,
+  onUnlinkRecommendation,
   onChange,
   onAdd,
 }: AddBookFormProps) {
@@ -70,6 +78,21 @@ export function AddBookForm({
       }
       onSubmit={onAdd}
     >
+      {recommendation !== null && (
+        <div className="add-book-recommendation">
+          <p className="hint">
+            « {recommendation.title} » sera retiré de tes recos après l'ajout.
+          </p>
+          <button
+            type="button"
+            className="btn-remove"
+            onClick={onUnlinkRecommendation}
+          >
+            Garder la reco
+          </button>
+        </div>
+      )}
+
       <div className="row">
         <label>
           Série (optionnel)
