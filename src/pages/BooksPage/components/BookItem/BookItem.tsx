@@ -3,7 +3,6 @@ import pencilIcon from "../../../../assets/icons/pencil.svg"
 import { formatAuthors } from "../../../../books/format"
 import type { Book } from "../../../../books/types"
 import { IconButton } from "../../../../shared/IconButton/IconButton"
-import { Tag } from "../../../../shared/Tag/Tag"
 import { RatingEmoji } from "../RatingEmoji/RatingEmoji"
 import "./BookItem.css"
 
@@ -16,9 +15,8 @@ interface BookItemProps {
 }
 
 /**
- * Un livre de la liste, sur une ligne : titre, note, autrices et « En cours »
- * si la lecture n'est pas finie, puis la coche pour la terminer et l'accès à
- * l'édition.
+ * Un livre de la liste, sur une ligne : titre, note et autrices, puis la coche
+ * pour terminer une lecture en cours et l'accès à l'édition.
  */
 export function BookItem({ book, pending, onFinish, onEdit }: BookItemProps) {
   return (
@@ -27,7 +25,6 @@ export function BookItem({ book, pending, onFinish, onEdit }: BookItemProps) {
         <span className="book-item-title">{book.title}</span>
         <RatingEmoji rating={book.rating} />
         <span className="book-item-authors">{formatAuthors(book.authors)}</span>
-        {book.inProgress && <Tag variantColor="mint">En cours</Tag>}
       </p>
       <div className="book-item-actions">
         {book.inProgress && (

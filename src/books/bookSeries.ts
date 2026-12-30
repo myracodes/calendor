@@ -38,6 +38,17 @@ export function volumeInProgress(volumes: Book[]): Book | undefined {
   return volumes.find(volume => volume.inProgress)
 }
 
+/**
+ * Livre ou tome en train d'être lu. Un tome laissé en cours dans une série
+ * abandonnée ne l'est plus.
+ */
+export function isBeingRead(book: Book, seriesList: BookSeries[]): boolean {
+  if (!book.inProgress) return false
+  return !seriesList.some(
+    series => series.id === book.seriesId && series.abandoned,
+  )
+}
+
 /** Le tome qui suit le plus grand enregistré (lu ou en cours), qu'il soit paru ou non. */
 export function followingVolume(volumes: Book[]): number {
   return Math.max(0, ...volumes.map(volume => volume.volume ?? 0)) + 1

@@ -6,8 +6,8 @@
   gap: 1rem;
 }
 
-/* Titre, note, autrices et étiquette « En cours » à la suite, qui passent à
-   la ligne si le titre est long */
+/* Titre, note et autrices à la suite, qui passent à la ligne si le titre est
+   long */
 .book-item-text {
   display: flex;
   flex-wrap: wrap;

@@ -1,11 +1,12 @@
 import { BOOK_FORMAT_WORDING } from "../../../../books/bookFormats"
+import { currentYear } from "../../../../books/readYear"
 import type { BookDraft } from "../../../../books/types"
 import { isDraftComplete, readYearError } from "../../../../books/validation"
 import { EntryForm } from "../../../../shared/EntryForm/EntryForm"
 import { AuthorsField } from "../AuthorsField/AuthorsField"
 import { RatingField } from "../RatingField/RatingField"
 import { TitleAuthorsRow } from "../TitleAuthorsRow/TitleAuthorsRow"
-import { ReadingFields } from "../ReadingFields/ReadingFields"
+import { type Reading, ReadingFields } from "../ReadingFields/ReadingFields"
 
 interface BookEditorProps {
   draft: BookDraft
@@ -24,6 +25,17 @@ export function BookEditor({
   onDelete,
   onCancel,
 }: BookEditorProps) {
+  // Un livre compte dans l'année où il est terminé : décocher « En cours » y
+  // met l'année actuelle, qui reste modifiable.
+  function setReading(reading: Reading) {
+    const justFinished = draft.inProgress && !reading.inProgress
+    onChange({
+      ...draft,
+      inProgress: reading.inProgress,
+      readYear: justFinished ? currentYear() : reading.readYear,
+    })
+  }
+
   return (
     <EntryForm
       submitLabel="Enregistrer"
@@ -57,7 +69,7 @@ export function BookEditor({
       <ReadingFields
         yearLabel={BOOK_FORMAT_WORDING[draft.format].yearLabel}
         reading={draft}
-        onChange={reading => onChange({ ...draft, ...reading })}
+        onChange={setReading}
       />
 
       <RatingField

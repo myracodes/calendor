@@ -1,6 +1,7 @@
 import { Fragment, useState } from "react"
 import {
   bookLabel,
+  isBeingRead,
   nextVolume,
   volumeInProgress,
   volumesOf,
@@ -19,7 +20,11 @@ import type {
 } from "../../../../books/types"
 import type { BookLibrary } from "../../../../books/useBooks"
 import { searchBooks } from "../../../../books/search"
-import { groupBooksByYear } from "../../../../books/years"
+import {
+  type BookEntry,
+  groupBookEntries,
+  groupBooksByYear,
+} from "../../../../books/years"
 import { Accordion } from "../../../../shared/Accordion/Accordion"
 import { Card, type CardVariantColor } from "../../../../shared/Card/Card"
 import type { useToast } from "../../../../shared/Toast/useToast"
@@ -68,17 +73,26 @@ function emptyForm(): NewBookForm {
   }
 }
 
+/** Section de la liste : les lectures en cours, ou une année. */
+type ListSection = "reading" | number
+
+/** Année dont une section montre les tomes lus : l'année actuelle pour les lectures en cours. */
+function yearOf(section: ListSection): number {
+  return section === "reading" ? currentYear() : section
+}
+
 /**
  * Ce qui est ouvert dans un éditeur (un seul à la fois) : un livre seul ou une
- * série. Une série apparaît dans chaque année où un tome a été lu : l'éditeur
- * s'ouvre dans l'année cliquée, dont il modifie le nombre de tomes lus.
+ * série. Une série apparaît dans chaque année où un tome a été lu, et dans les
+ * lectures en cours : l'éditeur s'ouvre dans la section cliquée, et modifie le
+ * nombre de tomes lus de son année.
  */
 type Editing =
   | { kind: "book"; draft: BookDraft }
   | {
       kind: "series"
       draft: BookSeriesDraft
-      year: number
+      section: ListSection
       yearReadCount: number
     }
 
@@ -92,10 +106,10 @@ interface BookListProps {
   showToast: ReturnType<typeof useToast>["showToast"]
 }
 
-// Un onglet de la page : les livres d'un format, regroupés par année (tomes
-// d'une même série réunis), leur recherche, l'ajout et la modification d'un
-// livre ou d'une série. Les séries sont communes aux formats : leur état tient
-// compte de tous leurs tomes.
+// Un onglet de la page : les livres d'un format, ceux en cours d'abord, puis les
+// autres regroupés par année (tomes d'une même série réunis), leur recherche,
+// l'ajout et la modification d'un livre ou d'une série. Les séries sont
+// communes aux formats : leur état tient compte de tous leurs tomes.
 export function BookList({
   format,
   variantColor,
@@ -121,12 +135,17 @@ export function BookList({
   // Livre ou série dont une action est en cours d'enregistrement, pour ne désactiver que ses boutons.
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [editing, setEditing] = useState<Editing | null>(null)
+  const foundBooks = searchBooks(
+    books.filter(book => book.format === format),
+    seriesList,
+    search,
+  )
+  // Les lectures en cours restent en tête jusqu'à leur fin, quelle que soit
+  // l'année où elles ont commencé : elles ne sont rangées dans une année
+  // qu'une fois terminées.
+  const readingBooks = foundBooks.filter(book => isBeingRead(book, seriesList))
   const yearGroups = groupBooksByYear(
-    searchBooks(
-      books.filter(book => book.format === format),
-      seriesList,
-      search,
-    ),
+    foundBooks.filter(book => !isBeingRead(book, seriesList)),
     seriesList,
   )
   const thisYear = currentYear()
@@ -143,7 +162,7 @@ export function BookList({
       editing.yearReadCount !==
         yearReadCount(
           seriesList.find(series => series.id === editing.draft.id)!,
-          editing.year,
+          yearOf(editing.section),
         )
     ) {
       return true
@@ -173,17 +192,17 @@ export function BookList({
     setEditing({ kind: "book", draft: toDraft(book) })
   }
 
-  function editSeries(series: BookSeries, year: number) {
+  function editSeries(series: BookSeries, section: ListSection) {
     const alreadyOpen =
       editing?.kind === "series" &&
       editing.draft.id === series.id &&
-      editing.year === year
+      editing.section === section
     if (alreadyOpen || !canLeaveEditing()) return
     setEditing({
       kind: "series",
       draft: toSeriesDraft(series),
-      year,
-      yearReadCount: yearReadCount(series, year),
+      section,
+      yearReadCount: yearReadCount(series, yearOf(section)),
     })
   }
 
@@ -302,7 +321,12 @@ export function BookList({
       showToast("success", `« ${saved.title} » enregistré.`)
     } else {
       const saved = await saveSeries(editing.draft)
-      await setVolumesReadIn(saved, editing.year, format, editing.yearReadCount)
+      await setVolumesReadIn(
+        saved,
+        yearOf(editing.section),
+        format,
+        editing.yearReadCount,
+      )
       showToast("success", `Série « ${saved.name} » enregistrée.`)
     }
     setEditing(null)
@@ -342,6 +366,79 @@ export function BookList({
     showToast("success", `Série « ${editing.draft.name} » supprimée.`)
   }
 
+  // Les lignes d'une section : les livres en cours, ou ceux d'une année.
+  function renderEntries(entries: BookEntry[], section: ListSection) {
+    const year = yearOf(section)
+    return (
+      <ul className="book-list">
+        {entries.map(entry => {
+          if (entry.kind === "book") {
+            const { book } = entry
+            return (
+              <li key={book.id} className="book-list-entry">
+                {editing?.kind === "book" && editing.draft.id === book.id ? (
+                  <BookEditor
+                    draft={editing.draft}
+                    onChange={draft => setEditing({ kind: "book", draft })}
+                    onSave={saveEditing}
+                    onDelete={removeEditedBook}
+                    onCancel={cancelEditing}
+                  />
+                ) : (
+                  <BookItem
+                    book={book}
+                    pending={pendingId === book.id}
+                    onFinish={() => finish(book)}
+                    onEdit={() => editBook(book)}
+                  />
+                )}
+              </li>
+            )
+          }
+          const { series, volumes } = entry
+          const allVolumes = volumesOf(books, series.id)
+          return (
+            <li key={series.id} className="book-list-entry">
+              {editing?.kind === "series" &&
+              editing.draft.id === series.id &&
+              editing.section === section ? (
+                <BookSeriesEditor
+                  draft={editing.draft}
+                  highestVolume={Math.max(
+                    0,
+                    ...allVolumes.map(volume => volume.volume ?? 0),
+                  )}
+                  volumeCount={allVolumes.length}
+                  onChange={draft => setEditing({ ...editing, draft })}
+                  yearReadLabel={`Tomes ${wording.donePlural} en ${year}`}
+                  yearReadCount={editing.yearReadCount}
+                  onYearReadCountChange={count =>
+                    setEditing({ ...editing, yearReadCount: count })
+                  }
+                  onSave={saveEditing}
+                  onDelete={removeEditedSeries}
+                  onCancel={cancelEditing}
+                />
+              ) : (
+                <BookSeriesItem
+                  series={series}
+                  allVolumes={allVolumes}
+                  wording={wording}
+                  yearVolumes={volumes}
+                  year={year}
+                  pending={pendingId === series.id}
+                  onReadNext={() => readNextVolume(series)}
+                  onNewVolumePublished={() => publishNewVolume(series)}
+                  onEdit={() => editSeries(series, section)}
+                />
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    )
+  }
+
   return (
     <Card variantColor={variantColor}>
       <AddBookForm
@@ -362,97 +459,38 @@ export function BookList({
         onChange={e => setSearch(e.target.value)}
       />
 
-      {searching && yearGroups.length === 0 && (
+      {searching && foundBooks.length === 0 && (
         <p className="hint">Aucun livre ne correspond à « {search.trim()} ».</p>
       )}
 
-      {yearGroups.length > 0 && (
+      {foundBooks.length > 0 && (
         <div className="book-list-groups">
+          {readingBooks.length > 0 && (
+            <Accordion
+              // Remonté comme les années : une recherche le rouvre s'il était replié.
+              key={`reading-${searching}`}
+              title={`En cours · ${plural(readingBooks.length, "livre", "livres")}`}
+              defaultOpen
+            >
+              {renderEntries(
+                groupBookEntries(readingBooks, seriesList),
+                "reading",
+              )}
+            </Accordion>
+          )}
           {yearGroups.map((group, index) => (
             <Fragment key={group.year}>
-              {index > 0 && <hr />}
+              {(index > 0 || readingBooks.length > 0) && <hr />}
               <Accordion
                 // Remonté au début et à la fin d'une recherche, pour ouvrir
                 // toutes les années qui ont un résultat, puis revenir à
                 // l'année en cours seule.
                 key={`${group.year}-${searching}`}
-                title={`${group.year} · ${plural(group.bookCount, "livre", "livres")} (${plural(group.finishedCount, "terminé", "terminés")})`}
-                // Hors recherche, seule l'année en cours s'ouvre : c'est là que s'ajoutent les livres.
+                title={`${group.year} · ${plural(group.finishedCount, "livre terminé", "livres terminés")}`}
+                // Hors recherche, seule l'année en cours s'ouvre : c'est là qu'arrivent les livres terminés.
                 defaultOpen={searching || group.year === thisYear}
               >
-                <ul className="book-list">
-                  {group.entries.map(entry => {
-                    if (entry.kind === "book") {
-                      const { book } = entry
-                      return (
-                        <li key={book.id} className="book-list-entry">
-                          {editing?.kind === "book" &&
-                          editing.draft.id === book.id ? (
-                            <BookEditor
-                              draft={editing.draft}
-                              onChange={draft =>
-                                setEditing({ kind: "book", draft })
-                              }
-                              onSave={saveEditing}
-                              onDelete={removeEditedBook}
-                              onCancel={cancelEditing}
-                            />
-                          ) : (
-                            <BookItem
-                              book={book}
-                              pending={pendingId === book.id}
-                              onFinish={() => finish(book)}
-                              onEdit={() => editBook(book)}
-                            />
-                          )}
-                        </li>
-                      )
-                    }
-                    const { series, volumes } = entry
-                    const allVolumes = volumesOf(books, series.id)
-                    return (
-                      <li key={series.id} className="book-list-entry">
-                        {editing?.kind === "series" &&
-                        editing.draft.id === series.id &&
-                        editing.year === group.year ? (
-                          <BookSeriesEditor
-                            draft={editing.draft}
-                            highestVolume={Math.max(
-                              0,
-                              ...allVolumes.map(volume => volume.volume ?? 0),
-                            )}
-                            volumeCount={allVolumes.length}
-                            onChange={draft =>
-                              setEditing({ ...editing, draft })
-                            }
-                            yearReadLabel={`Tomes ${wording.donePlural} en ${group.year}`}
-                            yearReadCount={editing.yearReadCount}
-                            onYearReadCountChange={count =>
-                              setEditing({ ...editing, yearReadCount: count })
-                            }
-                            onSave={saveEditing}
-                            onDelete={removeEditedSeries}
-                            onCancel={cancelEditing}
-                          />
-                        ) : (
-                          <BookSeriesItem
-                            series={series}
-                            allVolumes={allVolumes}
-                            wording={wording}
-                            yearVolumes={volumes}
-                            year={group.year}
-                            pending={pendingId === series.id}
-                            onReadNext={() => readNextVolume(series)}
-                            onNewVolumePublished={() =>
-                              publishNewVolume(series)
-                            }
-                            onEdit={() => editSeries(series, group.year)}
-                          />
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
+                {renderEntries(group.entries, group.year)}
               </Accordion>
             </Fragment>
           ))}

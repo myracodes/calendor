@@ -1,67 +1,67 @@
 import type { Book, BookSeries } from "./types"
 
-/** Une ligne de la liste d'une année : un livre seul, ou les tomes d'une série lus cette année-là. */
-export type BookYearEntry =
+/** Une ligne de la liste : un livre seul, ou des tomes d'une même série. */
+export type BookEntry =
   | { kind: "book"; book: Book }
   | { kind: "series"; series: BookSeries; volumes: Book[] }
 
 export interface BookYearGroup {
   year: number
-  /** Livres lus dans l'année, chaque tome comptant pour un. */
-  bookCount: number
-  /** Parmi eux, les lectures terminées : un tome terminé compte, même si sa série ne l'est pas. */
+  /** Lectures terminées dans l'année : un tome terminé compte pour un, même si sa série ne l'est pas. */
   finishedCount: number
-  entries: BookYearEntry[]
+  entries: BookEntry[]
 }
 
 /**
- * Les livres regroupés par année de lecture, la plus récente d'abord. Dans une
- * année, le dernier ajouté d'abord (faute de date de lecture) ; une série prend
- * la place de son dernier tome ajouté cette année-là, ses tomes triés par
- * numéro.
+ * Les lignes d'une section de la liste, la dernière ajoutée d'abord (faute de
+ * date de lecture) ; une série prend la place de son dernier tome ajouté, ses
+ * tomes triés par numéro.
  */
+export function groupBookEntries(
+  books: Book[],
+  seriesList: BookSeries[],
+): BookEntry[] {
+  const sorted = [...books].sort(
+    (first, second) =>
+      Date.parse(second.createdAt) - Date.parse(first.createdAt),
+  )
+  const entries: BookEntry[] = []
+  for (const book of sorted) {
+    const series = seriesList.find(item => item.id === book.seriesId)
+    if (series === undefined) {
+      entries.push({ kind: "book", book })
+      continue
+    }
+    const seriesEntry = entries.find(
+      entry => entry.kind === "series" && entry.series.id === series.id,
+    )
+    if (seriesEntry?.kind === "series") seriesEntry.volumes.push(book)
+    else entries.push({ kind: "series", series, volumes: [book] })
+  }
+  for (const entry of entries) {
+    if (entry.kind === "series") {
+      entry.volumes.sort(
+        (first, second) => (first.volume ?? 0) - (second.volume ?? 0),
+      )
+    }
+  }
+  return entries
+}
+
+/** Les livres regroupés par année de lecture, la plus récente d'abord. */
 export function groupBooksByYear(
   books: Book[],
   seriesList: BookSeries[],
 ): BookYearGroup[] {
-  const sorted = [...books].sort(
-    (first, second) =>
-      second.readYear - first.readYear ||
-      Date.parse(second.createdAt) - Date.parse(first.createdAt),
+  const years = [...new Set(books.map(book => book.readYear))].sort(
+    (first, second) => second - first,
   )
-  const groups: BookYearGroup[] = []
-  for (const book of sorted) {
-    let group = groups.at(-1)
-    if (group?.year !== book.readYear) {
-      group = {
-        year: book.readYear,
-        bookCount: 0,
-        finishedCount: 0,
-        entries: [],
-      }
-      groups.push(group)
+  return years.map(year => {
+    const yearBooks = books.filter(book => book.readYear === year)
+    return {
+      year,
+      finishedCount: yearBooks.filter(book => !book.inProgress).length,
+      entries: groupBookEntries(yearBooks, seriesList),
     }
-    group.bookCount++
-    if (!book.inProgress) group.finishedCount++
-    const series = seriesList.find(item => item.id === book.seriesId)
-    if (series === undefined) {
-      group.entries.push({ kind: "book", book })
-      continue
-    }
-    const seriesEntry = group.entries.find(
-      entry => entry.kind === "series" && entry.series.id === series.id,
-    )
-    if (seriesEntry?.kind === "series") seriesEntry.volumes.push(book)
-    else group.entries.push({ kind: "series", series, volumes: [book] })
-  }
-  for (const group of groups) {
-    for (const entry of group.entries) {
-      if (entry.kind === "series") {
-        entry.volumes.sort(
-          (first, second) => (first.volume ?? 0) - (second.volume ?? 0),
-        )
-      }
-    }
-  }
-  return groups
+  })
 }
