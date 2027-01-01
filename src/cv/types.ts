@@ -5,7 +5,7 @@
 // - buildLocale.ts résout ce contenu par langue ; les composants de src/pdf/
 //   ne consomment que les types résolus (CvData, Experience…).
 
-/** Numéro de page du CV (document sur 2 pages). */
+/** Numéro de page du CV (document sur 2 pages maximum). */
 export type CvPageNumber = 1 | 2
 
 /** Les langues disponibles du CV. */
@@ -32,22 +32,16 @@ export type LocalizedText =
 export type CvPitch = "dev" | "hybrid" | "pm"
 
 /**
- * Un texte localisé qu'on peut en plus taguer pour une ou plusieurs accroches :
- * à la génération, un item tagué `tag: ["pm"]` remonte en tête de son tableau
- * si l'accroche "pm" est choisie, ou redescend en fin sinon (et de même pour
- * les autres accroches). `tag: ["hybrid", "pm"]` le fait remonter en tête pour
- * ces deux accroches sans dupliquer l'item. Sans tag, l'item garde sa position
- * déclarée — voir sortByPitch dans buildLocale.ts.
- *
- * `only` va plus loin qu'un tag : un item avec `only: ["pm"]` n'apparaît que
- * si l'accroche "pm" est choisie, et disparaît entièrement pour les autres
- * (au lieu d'être simplement redescendu en fin de liste). `only: ["hybrid", "pm"]`
- * l'affiche pour ces deux accroches sans dupliquer l'item — voir
- * filterByPitch dans buildLocale.ts.
+ * Une mission d'une expérience ou d'un de ses projets :
+ * - `only: ["pm"]` : n'apparaît que pour les accroches listées (sans `only`,
+ *   elle apparaît pour toutes) — voir filterByPitch dans buildLocale.ts ;
+ * - `firstFor: ["pm"]` : passe en tête de sa liste pour les accroches listées ;
+ *   pour les autres, elle garde sa place dans l'ordre du fichier — voir
+ *   sortByPitch dans buildLocale.ts.
  */
-export type PitchTaggedText = LocalizedText & {
-  tag?: CvPitch[]
+export type LocalizedMission = LocalizedText & {
   only?: CvPitch[]
+  firstFor?: CvPitch[]
 }
 
 // --- Contenu bilingue, tel qu'écrit dans src/cv/content/ ---
@@ -95,9 +89,7 @@ export type LocalizedSidebarItem = {
  * accroches listées ; `pageFor` (optionnel) bascule la section sur une autre
  * page pour les accroches qui y figurent, `page` restant la page par défaut
  * pour les autres ; `titleFor` (optionnel) remplace le titre pour les
- * accroches qui y figurent (ex. une section "(suite)" qui redevient la seule
- * section de son thème quand `pageFor` la fait rejoindre la première) — voir
- * resolveSidebar dans buildLocale.ts.
+ * accroches qui y figurent — voir resolveSidebar dans buildLocale.ts.
  */
 export type LocalizedSidebarSection = {
   title: LocalizedText
@@ -125,8 +117,11 @@ export type LocalizedProject = {
   team?: LocalizedText
   /** Contexte du projet (une ligne par élément du tableau). */
   context?: LocalizedText[]
-  /** Chaque mission peut être taguée pour une accroche, voir PitchTaggedText. */
-  missions: PitchTaggedText[]
+  missions: LocalizedMission[]
+  /** Technologies propres au projet ; à laisser vide si la stack est commune (elle va alors sur l'expérience). */
+  stack?: LocalizedText[]
+  /** Masque le projet pour les accroches listées, sans masquer le reste de l'expérience. */
+  hiddenFor?: CvPitch[]
 }
 
 /**
@@ -141,17 +136,13 @@ export type LocalizedExperience = {
   team?: LocalizedText
   /** Contexte de la mission (une ligne par élément du tableau). */
   context?: LocalizedText[]
-  /**
-   * Missions de l'expérience — absentes quand l'expérience est découpée en
-   * `projects`. Chaque mission peut être taguée pour une accroche, voir
-   * PitchTaggedText.
-   */
-  missions?: PitchTaggedText[]
+  /** Absentes quand l'expérience est découpée en `projects`. */
+  missions?: LocalizedMission[]
   /** Projets distincts au sein de l'expérience, chacun avec ses propres équipe/contexte/missions. */
   projects?: LocalizedProject[]
   /** Technologies et outils, affichés en pied d'expérience séparés par des "/". */
   stack?: LocalizedText[]
-  /** Masque l'expérience (ou le side project) entièrement pour les accroches listées — voir resolveExperiences/resolveSideProjects dans buildLocale.ts. */
+  /** Masque l'expérience (ou le side project) entièrement pour les accroches listées — voir resolveExperiences dans buildLocale.ts. */
   hiddenFor?: CvPitch[]
   /** Bascule l'expérience sur une autre page pour les accroches qui y figurent, `page` restant la page par défaut pour les autres — voir resolveExperiences dans buildLocale.ts. */
   pageFor?: Partial<Record<CvPitch, CvPageNumber>>
@@ -185,6 +176,7 @@ export type Project = {
   team?: string
   context?: string[]
   missions: string[]
+  stack?: string[]
 }
 
 export type Experience = {
@@ -203,12 +195,8 @@ export type CvData = {
   name: string
   /** Titre du CV, choisi à la génération (saisie libre, ou titre par défaut de l'accroche — voir CvLocale). */
   title: string
-  /** Titres des sections de la colonne principale, dans la langue du CV. */
-  sectionTitles: {
-    experiences: string
-    experiencesSuite: string
-    sideProjects: string
-  }
+  /** Titre de la section des expériences, affiché en page 1 uniquement. */
+  experiencesTitle: string
   /** Paragraphe d'introduction sous le titre : l'accroche choisie à la génération (voir CvLocale). */
   pitch: string
   /** URL de la photo (src/assets/images/cv-photo.jpg), ou null si aucune photo n'est fournie. */
@@ -217,9 +205,8 @@ export type CvData = {
   /** Lignes d'informations pratiques sous le bloc contact (localisation, permis/vélo/remote…), chacune masquable individuellement depuis la page CV. */
   personalInfo: PersonalInfoLine[]
   sidebar: SidebarSection[]
+  /** Expériences professionnelles, puis side projects. */
   experiences: Experience[]
-  /** Affichés après les expériences de leur page, sous le titre "Side projects". */
-  sideProjects: Experience[]
 }
 
 /**

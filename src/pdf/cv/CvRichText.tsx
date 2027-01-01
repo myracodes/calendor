@@ -1,10 +1,10 @@
 import { StyleSheet, Text, type TextProps } from "@react-pdf/renderer"
-import { CV_AMBER, CV_VIOLET } from "./cvTheme"
+import { CV_AMBER, CV_PURPLE } from "./cvTheme"
 
 const styles = StyleSheet.create({
   bold: {
     fontWeight: "medium",
-    color: CV_VIOLET,
+    color: CV_PURPLE,
   },
   boldInverse: {
     color: CV_AMBER, // sur le fond violet de la colonne de gauche (voir CvSidebar.tsx)

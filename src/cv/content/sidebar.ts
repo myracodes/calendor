@@ -1,8 +1,4 @@
-import type {
-  CvPitch,
-  LocalizedSidebarItem,
-  LocalizedSidebarSection,
-} from "../types"
+import type { LocalizedSidebarSection } from "../types"
 
 // Sections de la colonne de gauche du CV (Formation, Compétences…).
 // - `page` (1 ou 2) : déplacer une section d'une page à l'autre pour rééquilibrer.
@@ -16,72 +12,138 @@ import type {
 //   page par défaut pour les autres accroches) — utile pour faire tenir un
 //   CV allégé sur une seule page.
 // - Une section peut aussi être marquée `titleFor: { pm: { fr: "…", en: "…" } }`
-//   pour remplacer son titre quand l'accroche "pm" est choisie — utile par
-//   exemple pour une section "(suite)" qui redevient la seule section de son
-//   thème une fois déplacée en page 1 via `pageFor` — voir resolveSidebar
-//   dans ../buildLocale.ts.
+//   pour remplacer son titre quand l'accroche "pm" est choisie — voir
+//   resolveSidebar dans ../buildLocale.ts.
 // - Une section peut porter un `id` stable (indépendant de la langue et de
 //   l'accroche) pour être masquée manuellement depuis la page CV (voir la
-//   section "Activités" ci-dessous, et resolveSidebar/CvPage.tsx).
-
-// Items purement techniques de "Compétences (suite)" : regroupés à part pour
-// leur appliquer `hiddenFor: ["pm"]` en un seul point plutôt que sur chacun,
-// mais fusionnés dans la même section/le même titre que le reste — pas une
-// catégorie séparée de la sidebar.
-const TECHNICAL_SKILL_ITEMS: LocalizedSidebarItem[] = [
-  {
-    label: { fr: "Maquettage :", en: "Mock-ups/design:" },
-    lines: [{ bothLanguages: "Figma / Photoshop" }],
-  },
-  {
-    label: { fr: "Tests :", en: "Tests:" },
-    lines: [{ bothLanguages: "Cypress / Jest / Jasmine" }],
-  },
-  {
-    label: { fr: "Veille :", en: "Tech watch:" },
-    lines: [
-      { bothLanguages: "meetups" },
-      {
-        fr: "conférences (React Paris, NewCrafts, Devoxx, Cloud Native Days, etc.)",
-        en: "conferences (React Paris, NewCrafts, Devoxx, Cloud Native Days, etc.)",
-      },
-    ],
-  },
-  {
-    label: { fr: "Partage :", en: "Share:" },
-    lines: [
-      { fr: "oratrice Ladies of Code", en: "speaker for Ladies of Code" },
-    ],
-  },
-  {
-    label: { fr: "Certifications :", en: "Certifications:" },
-    lines: [{ bothLanguages: "Microsoft AZ-900 & PL-900" }],
-  },
-  {
-    label: { fr: "Lectures tech :", en: "Tech reads:" },
-    lines: [
-      {
-        fr: "The Pragmatic Programmer, Software Craft, Clean Code, Programmer avec Java, etc.",
-        en: "The Pragmatic Programmer, Software Craft, Clean Code, Programming with Java, etc.",
-      },
-    ],
-  },
-]
+//   section "Activités" ci-dessous, et CvPage.tsx).
 
 export const SIDEBAR: LocalizedSidebarSection[] = [
   {
-    title: { fr: "Formation", en: "Education" },
+    title: { fr: "Compétences", en: "Skills" },
     page: 1,
     items: [
       {
         label: {
-          fr: "Développement web et mobile avancé",
-          en: "Advanced web and mobile development",
+          fr: "Intelligence Artificielle (IA)",
+          en: "Artificial Intelligence (AI)",
         },
         lines: [
-          { bothLanguages: "Wild Code School Paris (2021-2022)" },
-          { fr: "1 an en alternance", en: "1-year apprenticeship" },
+          { fr: "skills et agents sur mesure", en: "custom skills and agents" },
+          {
+            fr: "débugging, refactoring, codage",
+            en: "debugging, refactoring, coding",
+            hiddenFor: ["pm"],
+          },
+          {
+            fr: "découpage, automatisations",
+            en: "task breakdown, automation",
+          },
+          {
+            fr: "analyses techniques et fonctionnelles",
+            en: "technical and functional analyses",
+          },
         ],
+      },
+      {
+        label: { bothLanguages: "Stack" },
+        hiddenFor: ["pm"],
+        lines: [
+          { bothLanguages: "React / Next.js / Angular" },
+          { bothLanguages: "JavaScript / TypeScript" },
+          { bothLanguages: "Node.js / PHP / Java" },
+          { bothLanguages: "Storybook / Chromatic" },
+          { bothLanguages: "Cypress / Jest / Jasmine" },
+          {
+            fr: "Tailwind / librairies de composants",
+            en: "Tailwind / component libraries",
+          },
+        ],
+      },
+      {
+        label: { bothLanguages: "UX/UI" },
+        hiddenFor: ["pm"],
+        lines: [
+          { bothLanguages: "Figma / Photoshop / Adobe XD" },
+          { bothLanguages: "Design Systems" },
+          { fr: "perfectionnisme UX/UI", en: "UX/UI sensitivity" },
+          { fr: "accessibilité (WCAG/ARIA)", en: "accessibility (WCAG/ARIA)" },
+        ],
+      },
+      {
+        label: { fr: "Gestion de projet", en: "Project management" },
+        hiddenFor: ["dev", "hybrid"],
+        lines: [
+          {
+            bothLanguages:
+              "GitHub Projects, Notion, Trello, Asana, Azure DevOps, Jira",
+          },
+        ],
+      },
+      {
+        label: { fr: "Méthodologie", en: "Methodology" },
+        lines: [
+          { bothLanguages: "pair programming", hiddenFor: ["pm"] },
+          { bothLanguages: "code reviews", hiddenFor: ["pm"] },
+          { bothLanguages: "Agile - Scrum / Kanban" },
+          {
+            fr: "Certifiée Scrum PSM I",
+            en: "Scrum certified (PSM I)",
+          },
+        ],
+      },
+      {
+        label: { bothLanguages: "Certifications" },
+        hiddenFor: ["pm"],
+        lines: [
+          { bothLanguages: "Scrum PSM I" },
+          { bothLanguages: "Microsoft AZ-900" },
+          { bothLanguages: "Microsoft PL-900" },
+        ],
+      },
+      {
+        label: { fr: "Partage et veille", en: "Share and tech watch" },
+        hiddenFor: ["pm"],
+        lines: [
+          { bothLanguages: "meetups" },
+          {
+            fr: "conférences",
+            en: "conferences",
+          },
+          { fr: "oratrice Ladies of Code", en: "speaker for Ladies of Code" },
+        ],
+      },
+      {
+        label: { fr: "Lectures tech", en: "Tech reads" },
+        hiddenFor: ["pm"],
+        lines: [
+          {
+            fr: "The Pragmatic Programmer, Software Craft, Clean Code, Programmer avec Java, etc.",
+            en: "The Pragmatic Programmer, Software Craft, Clean Code, Programming with Java, etc.",
+          },
+        ],
+      },
+      {
+        label: { fr: "Langues", en: "Languages" },
+        lines: [
+          { fr: "Français (natif)", en: "French (native)" },
+          { fr: "Anglais courant C1/C2", en: "English fluent C1/C2" },
+        ],
+      },
+    ],
+  },
+  {
+    title: { fr: "Formation", en: "Education" },
+    page: 2,
+    pageFor: { pm: 1 },
+    items: [
+      {
+        label: {
+          // Titre officiel de la formation : "Développement web et mobile avancé"
+          fr: "Développement web et mobile",
+          en: "Advanced web and mobile development",
+        },
+        lines: [{ bothLanguages: "Wild Code School (2021-2022)" }],
       },
       {
         label: {
@@ -90,18 +152,10 @@ export const SIDEBAR: LocalizedSidebarSection[] = [
         },
         lines: [
           {
-            fr: "Titre RNCP niveau 6 / Bac+3/4",
-            en: "Bachelor's degree (RNCP Level 6)",
-          },
-          {
-            fr: "Ironhack Paris (2021) - en anglais",
-            en: "Ironhack Paris (2021) - English course",
+            fr: "Ironhack (2021) - RNCP niveau 6",
+            en: "Ironhack (2021) - Bachelor's degree (RNCP Level 6)",
           },
         ],
-      },
-      {
-        label: { bothLanguages: "HTML, CSS, Javascript" },
-        lines: [{ fr: "Autoformation (2021)", en: "Self-learning (2021)" }],
       },
       {
         label: {
@@ -130,69 +184,6 @@ export const SIDEBAR: LocalizedSidebarSection[] = [
     ],
   },
   {
-    title: { fr: "Compétences", en: "Skills" },
-    page: 1,
-    hiddenFor: ["pm"],
-    items: [
-      {
-        label: { fr: "Front-end :", en: "Front-end:" },
-        lines: [
-          { bothLanguages: "React / Angular" },
-          { bothLanguages: "Next.js" },
-          { bothLanguages: "JavaScript (TypeScript)" },
-          { bothLanguages: "Storybook / Chromatic" },
-        ],
-      },
-      {
-        label: { fr: "UX/UI / CSS :", en: "UX/UI / CSS:" },
-        lines: [
-          { bothLanguages: "Tailwind" },
-          { fr: "librairies de composants", en: "component libraries" },
-          { bothLanguages: "Design System" },
-          { fr: "perfectionnisme UX/UI", en: "UX/UI sensitivity" },
-          { fr: "accessibilité (WCAG/ARIA)", en: "accessibility (WCAG/ARIA)" },
-        ],
-      },
-      {
-        label: { fr: "Back-end :", en: "Back-end:" },
-        lines: [{ bothLanguages: "Node.js / PHP / Java" }],
-      },
-    ],
-  },
-  {
-    title: { fr: "Compétences (suite)", en: "Skills (cont.)" },
-    page: 2,
-    pageFor: { pm: 1 },
-    titleFor: { pm: { fr: "Compétences", en: "Skills" } },
-    items: [
-      {
-        label: { fr: "Gestion de projet :", en: "Project management:" },
-        lines: [
-          {
-            fr: "GitHub Projects, Notion, Trello, Asana, Azure DevOps etc.",
-            en: "GitHub Projects, Notion, Trello, Asana, Azure DevOps etc.",
-          },
-        ],
-      },
-      {
-        label: { fr: "Méthodologie :", en: "Methodology:" },
-        lines: [
-          { bothLanguages: "pair programming", hiddenFor: ["pm"] },
-          { bothLanguages: "code reviews", hiddenFor: ["pm"] },
-          { bothLanguages: "Agile - Scrum / Kanban" },
-          {
-            fr: "Certifiée Scrum PSM I (Scrum.org)",
-            en: "Scrum.org PSM I certified",
-          },
-        ],
-      },
-      ...TECHNICAL_SKILL_ITEMS.map(item => ({
-        ...item,
-        hiddenFor: ["pm"] as CvPitch[],
-      })),
-    ],
-  },
-  {
     title: { bothLanguages: "Soft skills" },
     page: 2,
     pageFor: { pm: 1 },
@@ -200,14 +191,16 @@ export const SIDEBAR: LocalizedSidebarSection[] = [
       {
         lines: [
           { bothLanguages: "Communication" },
-          { bothLanguages: "Leadership" },
-          { fr: "Capacité à fédérer", en: "Ability to unite" },
-          { fr: "Esprit d'équipe", en: "Team spirit" },
+          {
+            fr: "Leadership / capacité à fédérer",
+            en: "Leadership / ability to unite",
+          },
+          // { fr: "Esprit d'équipe", en: "Team spirit" },
           { fr: "Capacité d'adaptation", en: "Adaptability" },
           { fr: "Amélioration continue", en: "Continuous improvement" },
           { fr: "Vision long terme", en: "Long-term thinking" },
-          { fr: "Curiosité", en: "Curiosity" },
-          { fr: "Sens du détail", en: "Attention to detail" },
+          // { fr: "Curiosité", en: "Curiosity" },
+          // { fr: "Sens du détail", en: "Attention to detail" },
           { fr: "Proactivité", en: "Proactivity" },
         ],
       },
@@ -217,6 +210,7 @@ export const SIDEBAR: LocalizedSidebarSection[] = [
     id: "activities",
     title: { fr: "Activités", en: "Activities" },
     page: 2,
+    pageFor: { pm: 1 },
     items: [
       {
         lines: [

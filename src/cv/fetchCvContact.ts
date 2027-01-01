@@ -2,10 +2,9 @@ import { supabase } from "../supabase/client"
 import type { CvContact, CvLanguage } from "./types"
 
 /**
- * Forme d'une ligne des colonnes jsonb `contact` et `infos` en base. Les clés
- * (`texte`) sont restées en français : la table et ses données prédatent
- * l'anglicisation du code, et une migration n'apporterait rien — le mapping
- * vers les types anglais se fait ici, à la frontière.
+ * Forme d'une ligne de la colonne jsonb `contact` en base. Les clés (`texte`)
+ * y sont en français, comme dans `infos` : le mapping vers les types anglais se
+ * fait ici.
  */
 type ContactRowLine = { texte: string; url?: string }
 

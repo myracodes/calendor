@@ -21,7 +21,6 @@
 
 ## CV
 
-- màj avec Habits
 
 ## Idées d'évolutions futures
 

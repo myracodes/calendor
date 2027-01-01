@@ -9,33 +9,24 @@ import type { LocalizedExperience, LocalizedText } from "../types"
 // - Dans les textes, les segments entre ** sont rendus en gras violet.
 // - Les deux langues s'écrivent côte à côte (fr/en), ou en une fois via
 //   bothLanguages quand le texte est identique — voir LocalizedText dans ../types.ts.
-// - Une mission peut être taguée `tag: [...]` (ex. `tag: ["hybrid", "pm"]`)
-//   pour remonter en tête (ou redescendre en fin) de sa liste quand une des
-//   accroches listées est choisie sur la page CV. Elle peut aussi être
-//   réservée à un sous-ensemble d'accroches avec `only: [...]` (ex.
-//   `only: ["hybrid", "pm"]`) : elle n'apparaît alors que pour les accroches
-//   listées, et disparaît entièrement pour les autres — voir PitchTaggedText
-//   dans ../types.ts.
+// - Les missions s'affichent dans l'ordre du fichier. Une mission marquée
+//   `firstFor: ["hybrid", "pm"]` passe en tête de sa liste pour ces accroches,
+//   sans bouger pour les autres ; marquée `only: ["hybrid", "pm"]`, elle
+//   n'apparaît que pour ces accroches — voir LocalizedMission dans ../types.ts.
 
-/** Titres de la section : page 1, puis "(suite)" en page 2. */
-export const EXPERIENCES_TITLES: {
-  experiences: LocalizedText
-  experiencesSuite: LocalizedText
-} = {
-  experiences: {
-    fr: "Expérience professionnelle",
-    en: "Professional experience",
-  },
-  experiencesSuite: {
-    fr: "Expérience professionnelle (suite)",
-    en: "Professional experience (cont.)",
-  },
+/** Titre de la section, affiché en page 1 uniquement. */
+export const EXPERIENCES_TITLE: LocalizedText = {
+  fr: "Expérience professionnelle",
+  en: "Professional experience",
 }
 
 export const EXPERIENCES: LocalizedExperience[] = [
   {
     page: 1,
-    role: { fr: "Développeuse front-end", en: "Front-end web developer" },
+    role: {
+      fr: "Développeuse front-end & IA",
+      en: "Front-end & AI web developer",
+    },
     employer: {
       fr: "Cap Collectif (2024 - aujourd'hui)",
       en: "Cap Collectif (2024 - present)",
@@ -52,46 +43,13 @@ export const EXPERIENCES: LocalizedExperience[] = [
     ],
     missions: [
       // #region FEATURES
-      // missions rédigées différemment selon le rôle
       {
-        only: ["dev"],
-        fr: "Développement de nouvelles features et refontes front-end (**React / Next.js**)",
-        en: "Developed new features and front-end redesigns (**React / Next.js**)",
-      },
-      {
-        only: ["hybrid"],
-        fr: "Développement de nouvelles fonctionnalités et refontes",
-        en: "Developed new features and front-end redesigns",
+        only: ["dev", "hybrid"],
+        fr: "Refontes (full-stack), nouvelles fonctionnalités et correction de bugs (front-end)",
+        en: "Redesigns (full-stack), new features and bug fixes (front-end)",
       },
       // #endregion FEATURES
       // ---------------------
-      // #region TESTS
-      // missions rédigées différemment selon le rôle
-      {
-        only: ["dev"],
-        fr: "Tests automatisés (**Cypress**)",
-        en: "Automated testing (**Cypress**)",
-      },
-      {
-        only: ["hybrid"],
-        fr: "Augmentation de la couverture des tests automatisés",
-        en: "Increased automated test coverage",
-      },
-      // #endregion TESTS
-      // ---------------------
-      // #region BUGS FIXING
-      // missions rédigées différemment selon le rôle
-      {
-        only: ["dev"],
-        fr: "Correction de bugs en production",
-        en: "Fixed bugs in production",
-      },
-      {
-        only: ["hybrid"],
-        fr: "Gestion des incidents en production",
-        en: "Managed incidents in production",
-      },
-      // #endregion BUGS FIXING
       {
         only: ["pm"],
         fr: "Gestion des incidents, des demandes de support, et des commandes clients",
@@ -99,102 +57,108 @@ export const EXPERIENCES: LocalizedExperience[] = [
       },
       // ---------------------
       {
-        only: ["dev"],
-        fr: "Relecture des PR (code reviews)",
-        en: "Reviewed pull requests (code reviews)",
-      },
-      // ---------------------
-      {
-        only: ["dev"],
-        fr: "Améliorations SEO (Core Web Vitals, TTFB, etc)",
-        en: "Enhanced SEO (Core Web Vitals, TTFB, etc)",
-      },
-      // ---------------------
-      {
         only: ["dev", "hybrid"],
-        fr: "Mise à jour du **Design System** (45 composants) : refontes, nouveautés, **accessibilité**",
-        en: "Updated the **Design System** (45 components): redesigns, new features, **accessibility**",
+        fr: "**Design System** (45 composants) : refontes, nouveautés, **accessibilité**",
+        en: "**Design System** (45 components): redesigns, new features, **accessibility**",
       },
+
       // ---------------------
       {
-        only: ["dev", "hybrid"],
-        fr: "Mise en place des ADR, documentation du code, présentations techniques",
-        en: "Implemented ADRs, code documentation, technical presentations",
-      },
-      // ---------------------
-      // #region AI
-      {
-        only: ["pm"],
-        fr: "Utilisation quotidienne de l'**IA** : automatisations, découpage, etc.",
-        en: "Daily use of **AI**: automations, breaking down tasks, etc.",
-      },
-      {
-        only: ["dev", "hybrid"],
-        fr: "Utilisation quotidienne de l'**IA** (**Claude Code** et autres) : débug, refactorisations, **back-end**, accélération des développements, découpage des tâches complexes, etc.",
-        en: "Daily use of **AI** (**Claude Code** and others): debugging, refactoring, **back-end development**, faster and better developments, breaking down complex tasks, etc.",
-      },
-      // #endregion AI
-      // ---------------------
-      {
-        only: ["dev", "hybrid"],
-        fr: "**Gestion et réduction proactive de la dette technique** : 100% de tests legacy traduits, planification des mises à jour de sécurité, montées de versions des librairies, etc.",
-        en: "**Proactively managed and reduced technical debt**: 100% of legacy tests translated, scheduled security updates, upgraded libraries, etc.",
+        fr: "**IA** : création de skills et agents, automatisations, découpage, analyses, etc.",
+        en: "**AI**: created skills and agents, automations, task breakdown, analyses, etc.",
       },
       // ---------------------
       {
         only: ["dev", "hybrid", "pm"],
-        tag: ["hybrid", "pm"],
-        fr: "**Pilotage des tâches techniques** : analyse des besoins, recherche de solutions techniques, création des EPIC, découpage, priorisation, et planification",
-        en: "**Owned technical tasks**: analyzed requirements, researched technical solutions, created EPICs, broke down tasks, prioritized and planned them",
+        firstFor: ["hybrid", "pm"],
+        fr: "**Pilotage des sujets techniques** : analyse, EPIC, découpage, priorisation, et planification",
+        en: "**Owned technical matters**: analysis, EPICs, task breakdown, prioritization, planning",
       },
       // ---------------------
-      // #region DX
+      {
+        only: ["dev", "hybrid"],
+        fr: "**Dette technique** : 100% de tests legacy migrés, back-office legacy en cours de migration (52 pages sur 70), mises à jour de sécurité, montées de versions des librairies",
+        en: "**Technical debt**: 100% of legacy tests migrated, legacy back-office migration in progress (52 out of 70 pages), security updates, upgraded libraries",
+      },
+
+      // ---------------------
+      // #region DX et fiabilité des tests
       // missions rédigées différemment selon le rôle
       {
         only: ["dev"],
-        fr: "Amélioration de la DX : **correction de 100% des tests flaky** et des faux diffs Chromatic",
-        en: "Improved DX: **100% of flaky tests fixed**, 100% of false diffs fixed on Chromatic builds",
+        fr: "**Fiabilité des tests et DX :** 100% des tests flaky corrigés, faux diffs Chromatic éliminés",
+        en: "**Reliability of tests and DX:** fixed 100% of flaky tests, eliminated false Chromatic diffs",
       },
       {
         only: ["hybrid"],
-        fr: "**Correction de 100% des tests instables et des faux positifs** dans les outils de vérification visuelle (CircleCI, Chromatic)",
-        en: "**Fixed 100% of unstable tests and false positives** in visual verification tools (CircleCI, Chromatic)",
+        fr: "**Correction de 100% des tests instables et des faux positifs** (dans la CI et Chromatic)",
+        en: "**Fixed 100% of unstable tests and false positives** (in CI, & Chromatic)",
       },
-      // #endregion DX
+      {
+        only: ["pm"],
+        fr: "**Fiabilité des tests automatisés** : 100% des tests instables et des faux positifs corrigés",
+        en: "**Automated test reliability**: fixed 100% of unstable tests and false positives",
+      },
+      // #endregion DX et fiabilité des tests
       // ---------------------
       {
-        only: ["dev", "hybrid", "pm"],
-        tag: ["hybrid"],
+        firstFor: ["hybrid"],
+        fr: "**Réduction des coûts :** 40% d'économies sur la CI",
+        en: "**Cost reduction**: 40% savings on CI yearly",
+      },
+      // ---------------------
+      {
+        only: ["hybrid", "pm"],
+        firstFor: ["hybrid"],
         fr: "Coordination avec les PO, QA et designer pour aligner besoins, contraintes et priorités.",
         en: "Coordinated with PO, QA, and design to align priorities.",
       },
       // ---------------------
       {
-        only: ["dev", "hybrid", "pm"],
-        tag: ["hybrid"],
-        fr: "Diminution des coûts fixes et variables (40% d'économies sur la CI)",
-        en: "Reduced fixed and variable costs (40% savings on CI yearly)",
+        only: ["dev"],
+        fr: "Bonnes pratiques : code reviews, pair programming, déduplication de code, etc.",
+        en: "Best practices: code reviews, pair programming, code deduplication, etc.",
       },
       // ---------------------
       {
-        tag: ["hybrid"],
+        firstFor: ["hybrid"],
         only: ["hybrid", "pm"],
         fr: "**Contribution à la vision produit** via des propositions d'améliorations UX/UI",
         en: "Contributed to the product vision through UX/UI improvement proposals",
       },
       // ---------------------
       {
-        tag: ["hybrid"],
-        only: ["hybrid", "pm"],
+        only: ["dev", "hybrid"],
+        fr: "Partage : mise en place des ADR, présentations techniques",
+        en: "Sharing: implemented ADRs, technical presentations",
+      },
+      // ---------------------
+      // #region TRACKING TOOLS
+      // deux missions regroupées en une pour "pm", dont le CV doit tenir sur une page
+      {
+        firstFor: ["hybrid"],
+        only: ["hybrid"],
         fr: "**Mise en place / amélioration des outils et processus de suivi**.",
         en: "**Implemented / improved tracking tools and processes**.",
       },
       // ---------------------
       {
-        tag: ["hybrid"],
-        only: ["hybrid", "pm"],
+        firstFor: ["hybrid"],
+        only: ["hybrid"],
         fr: "Mise en place **d'automatisations** dans le backlog (GitHub Actions)",
         en: "Implemented automations in backlog (GitHub Actions)",
+      },
+      {
+        only: ["pm"],
+        fr: "**Outils et processus de suivi** : création, amélioration, automatisations (GitHub Actions)",
+        en: "**Implemented / improved tracking tools and processes**, automations (GitHub Actions)",
+      },
+      // #endregion TRACKING TOOLS
+      // ---------------------
+      {
+        only: ["dev"],
+        fr: "SEO (Core Web Vitals, TTFB, etc.)",
+        en: "SEO (Core Web Vitals, TTFB, etc.)",
       },
     ],
     stack: [
@@ -206,14 +170,14 @@ export const EXPERIENCES: LocalizedExperience[] = [
       { bothLanguages: "Storybook" },
       { bothLanguages: "Chromatic" },
       { bothLanguages: "Figma" },
-      { bothLanguages: "Cypress" },
-      { bothLanguages: "CircleCI" },
-      { bothLanguages: "react-hook-form" },
-      { bothLanguages: "Docker" },
-      { bothLanguages: "NPM" },
-      { fr: "méthode Agile", en: "Agile methodology" },
-      { bothLanguages: "Claude Code" },
-      { fr: "IA", en: "AI" },
+      // { bothLanguages: "Cypress" },
+      // { bothLanguages: "CircleCI" },
+      // { bothLanguages: "react-hook-form" },
+      // { bothLanguages: "Docker" },
+      // { bothLanguages: "NPM" },
+      { fr: "Agile", en: "Agile" },
+      // { bothLanguages: "Claude Code" },
+      // { fr: "IA", en: "AI" },
     ],
   },
   {
@@ -226,8 +190,8 @@ export const EXPERIENCES: LocalizedExperience[] = [
     projects: [
       {
         name: {
-          fr: "Projet VEOLIA - Wat.erp : portage du front-end (ASP.NET) vers Angular",
-          en: "VEOLIA - Wat.erp project: migrate the front-end (ASP.NET) to Angular",
+          fr: "Projet VEOLIA - Wat.erp : portage du front-end vers Angular",
+          en: "VEOLIA - Wat.erp project: migrate the front-end to Angular",
         },
         team: {
           fr: "Équipe de 15 personnes (6 front / 4 back / 1 PO / 1 PM / 1 QA / 1 designer / 1 DevOps)",
@@ -235,30 +199,23 @@ export const EXPERIENCES: LocalizedExperience[] = [
         },
         context: [
           {
-            fr: "Build/run de Wat.erp, le logiciel de gestion des contrats eau de ~90% du territoire français.",
-            en: "Build/run of Wat.erp, the water contract management software for ~90% of the French territory.",
+            fr: "Build et run du logiciel qui gère les contrats eau de ~90% du territoire français (Wat.erp).",
+            en: "Build & run of Wat.erp, the water contract management software for ~90% of France.",
           },
         ],
         missions: [
           // ---------------------
           {
             only: ["dev", "hybrid"],
-            fr: "Build : implémentation pixel perfect des écrans d'après les maquettes",
-            en: "Build: delivered pixel perfect screens based on the mock-ups",
-          },
-          // ---------------------
-          {
-            only: ["dev", "hybrid"],
-            fr: "Intégration du CRUD (API REST) côté front-end",
-            en: "Integration of CRUD features (REST API) on the front-end",
+            fr: "Portage des écrans (ASP.NET > Angular), intégration des API REST, correction des bugs",
+            en: "Migrated ASP.NET screens to Angular, integrated REST APIs, fixed bugs",
           },
           // ---------------------
           // #region UX/UI COLLABORATION
           {
             only: ["dev"],
-            tag: ["hybrid"],
-            fr: "Mise en place du **Design System** et des composants réutilisables (**Angular**), en collaboration avec le designer UX/UI",
-            en: "Implemented the **Design System** and reusable components (**Angular**) in collaboration with the UX/UI designer",
+            fr: "Mise en place du **Design System**",
+            en: "Implemented the **Design System**",
           },
           {
             only: ["hybrid"],
@@ -267,87 +224,34 @@ export const EXPERIENCES: LocalizedExperience[] = [
           },
           {
             only: ["pm"],
-            fr: "Collaboration avec le designer UX/UI pour la mise en place du Design System et analyse des contraintes métier et techniques",
-            en: "Collaborated with the UX/UI designer to implement the Design System and analyze business and technical constraints",
+            fr: "Analyse des contraintes métier et techniques, gestion des incidents",
+            en: "Business and technical constraints analysis, incident management",
           },
           // #endregion UX/UI COLLABORATION
           // ---------------------
-          // #region BUGS FIXING
-          // missions rédigées différemment selon le rôle
           {
-            only: ["dev"],
-            fr: "Run : correction des bugs",
-            en: "Run: bug fixes",
-          },
-          {
-            only: ["hybrid"],
-            fr: "Run : gestion des incidents",
-            en: "Run: incident management",
-          },
-          {
-            only: ["pm"],
-            fr: "Gestion des incidents",
-            en: "Incident management",
-          },
-          // #endregion BUGS FIXING
-          // ---------------------
-          // #region CONVENTIONS
-          // missions rédigées différemment selon le rôle
-          {
-            only: ["dev", "hybrid"],
-            fr: "Proposition et mise en place de normes (git flow, conventional commits, design system, conventions de nommage, etc.)",
-            en: "Championed implementation of standards (git flow, conventional commits, design system, naming conventions, etc.)",
-          },
-          {
-            only: ["pm"],
-            fr: "Proposition et mise en place de normes et bonnes pratiques au sein de l'équipe",
-            en: "Championed implementation of standards and best practices within the team",
-          },
-          // #endregion CONVENTIONS
-        ],
-      },
-      {
-        name: {
-          fr: "Projets internes Avanade",
-          en: "Avanade internal projects",
-        },
-        missions: [
-          {
-            only: ["dev", "hybrid"],
-            fr: "Conception, développement et mise à jour de composants du **Design System** interne",
-            en: "Designed, developed, and updated the internal **Design System** components",
-          },
-          // ---------------------
-          {
-            fr: "Développement d'outils internes",
-            en: "Developed internal tools",
-          },
-          // ---------------------
-          {
-            only: ["dev", "hybrid"],
-            fr: "Réalisation **pixel perfect** d'écrans d'après des maquettes Adobe XD",
-            en: "Delivered **pixel perfect** screens based on Adobe XD mock-ups",
+            fr: "Mise en place de normes et bonnes pratiques",
+            en: "Championed implementation of standards & best practices",
           },
         ],
+        stack: [
+          { bothLanguages: "Angular" },
+          { bothLanguages: "TypeScript" },
+          { bothLanguages: "REST" },
+          { bothLanguages: "Tailwind" },
+          { bothLanguages: "NgRx" },
+          { bothLanguages: "Scrum" },
+          { bothLanguages: "Azure DevOps" },
+          // { bothLanguages: "SCSS" },
+          { bothLanguages: "PrimeNG" },
+          // { bothLanguages: "Adobe XD" },
+          // { bothLanguages: "Figma" },
+        ],
       },
-    ],
-    stack: [
-      { bothLanguages: "Angular" },
-      { bothLanguages: "TypeScript" },
-      { bothLanguages: "REST" },
-      { bothLanguages: "Tailwind" },
-      { bothLanguages: "NgRx" },
-      { fr: "méthode Agile (Scrum)", en: "Agile methodology (Scrum)" },
-      { bothLanguages: "Azure DevOps" },
-      { bothLanguages: "SCSS" },
-      { bothLanguages: "PrimeNG" },
-      { bothLanguages: "Adobe XD" },
-      { bothLanguages: "Figma" },
     ],
   },
   {
-    page: 2,
-    pageFor: { pm: 1 },
+    page: 1,
     role: { fr: "Développeuse full-stack", en: "Full-stack web developer" },
     employer: {
       fr: "Agence Visigo & projet GOOD Vibes (2021 - 2022)",
@@ -359,46 +263,33 @@ export const EXPERIENCES: LocalizedExperience[] = [
     },
     context: [
       {
-        fr: "GOOD Vibes est un système d'envoi de vidéos interactives par SMS, paramétrable via un dashboard admin ; Visigo est l'agence qui l'édite.",
-        en: "GOOD Vibes is a system for sending interactive videos via SMS, configurable through an admin dashboard; Visigo is the agency that publishes it.",
+        fr: "GOOD Vibes (édité par Visigo) : envoi de vidéos interactives par SMS, via un dashboard.",
+        en: "GOOD Vibes (published by Visigo): interactive videos sent by SMS, via a dashboard.",
       },
     ],
     missions: [
       {
-        only: ["dev"],
-        fr: "Refonte intégrale du site vitrine GOOD Vibes en **React**",
-        en: "Completely revamped the GOOD Vibes marketing website in **React**",
-      },
-      // ---------------------
-      {
         only: ["dev", "hybrid"],
-        fr: "Développement des features **front-end et back-end (React / Node.js)**",
-        en: "Developed **front-end and back-end (React / Node.js)** features",
+        fr: "Développement **front-end et back-end (React / Node.js)**, refonte du site vitrine",
+        en: "Developed **front-end and back-end (React / Node.js)**, completely revamped the GOOD Vibes marketing website",
       },
       // ---------------------
-      {
-        only: ["dev"],
-        fr: "Standardisation des composants",
-        en: "Standardized components",
-      },
       // #region BUGS FIXING
       // missions rédigées différemment selon le rôle
-      { only: ["dev"], fr: "Correction des bugs", en: "Fixed production bugs" },
       {
-        only: ["hybrid", "pm"],
+        only: ["dev"],
+        fr: "Correction des bugs, standardisation des composants",
+        en: "Fixed production bugs and standardized components",
+      },
+      {
+        only: ["hybrid"],
         fr: "Gestion des incidents",
         en: "Incident management",
       },
       // #endregion BUGS FIXING
       // ---------------------
       {
-        only: ["dev"],
-        fr: "Déploiement (Netlify)",
-        en: "Deployment (Netlify)",
-      },
-      // ---------------------
-      {
-        tag: ["hybrid", "pm"],
+        firstFor: ["hybrid", "pm"],
         fr: "Amélioration continue : gestion des projets techniques de l'agence, documentation approfondie du code et des processus, amélioration des processus internes",
         en: "Drove continuous improvement: technical projects management, in-depth code documentation, internal processes",
       },
@@ -415,9 +306,14 @@ export const EXPERIENCES: LocalizedExperience[] = [
       },
       // ---------------------
       {
-        only: ["hybrid", "pm"],
+        only: ["hybrid"],
         fr: "Monitoring de la qualité éditoriale (FR/EN) et applicative",
         en: "Monitored editorial quality (FR/EN) and application quality",
+      },
+      {
+        only: ["pm"],
+        fr: "Gestion des incidents, monitoring de la qualité éditoriale (FR/EN) et applicative",
+        en: "Managed incidents, monitored editorial (FR/EN) and application quality",
       },
     ],
     stack: [
@@ -425,21 +321,21 @@ export const EXPERIENCES: LocalizedExperience[] = [
       { bothLanguages: "Node.js" },
       { bothLanguages: "Storybook" },
       { bothLanguages: "Chromatic" },
-      { bothLanguages: "Figma" },
+      // { bothLanguages: "Figma" },
       { bothLanguages: "Cypress" },
-      { bothLanguages: "Jest" },
-      { bothLanguages: "Netlify" },
+      // { bothLanguages: "Jest" },
+      // { bothLanguages: "Netlify" },
       { bothLanguages: "Sentry" },
-      { bothLanguages: "GitHub" },
-      { bothLanguages: "Asana" },
-      { bothLanguages: "AppDrag" },
+      // { bothLanguages: "GitHub" },
+      // { bothLanguages: "Asana" },
+      // { bothLanguages: "AppDrag" },
       { bothLanguages: "Google Analytics" },
-      { bothLanguages: "Search Console" },
-      { bothLanguages: "Twilio" },
+      // { bothLanguages: "Search Console" },
+      // { bothLanguages: "Twilio" },
     ],
   },
   {
-    page: 2,
+    page: 1,
     pageFor: { pm: 1 },
     role: {
       fr: "Chargée de projets digitaux et événements",
@@ -448,47 +344,34 @@ export const EXPERIENCES: LocalizedExperience[] = [
     employer: { bothLanguages: "BNP Paribas (2015 - 2018)" },
     context: [
       {
-        fr: "Grand groupe bancaire au sein duquel j'ai mené des projets dans 3 entités (Mécénat, Legal, Achats), avec une forte coordination et un niveau d'exigence élevé.",
-        en: "International banking group where I led projects in 3 entities (Philantropy, Legal, Procurement), with strong coordination and a high level of quality.",
+        fr: "Projets menés dans 3 entités : Mécénat, Legal, Achats.",
+        en: "Projects led in 3 entities: Philanthropy, Legal, Procurement.",
       },
     ],
     missions: [
       {
-        fr: "Organisation de jusqu'à 130 événements/an, pour des centaines de participant·es",
-        en: "Organized up to 130 events a year with hundreds of participants",
+        fr: "Organisation d'événements (jusqu'à 130/an), communication digitale",
+        en: "Organized events (up to 130/year), digital communications",
       },
-      // ---------------------
-      // #region DIGITAL COMMUNICATION
-      {
-        only: ["dev", "hybrid"],
-        fr: "Gestion de la communication digitale et webmastering : intranet, site externe, réseaux sociaux, réseau social d'entreprise, etc.",
-        en: "Digital communication management and webmastering: intranet, external website, social networks, corporate social network, etc.",
-      },
-      {
-        only: ["pm"],
-        fr: "Gestion de la communication digitale et webmastering",
-        en: "Digital communication management and webmastering",
-      },
-      // #endregion DIGITAL COMMUNICATION
       // ---------------------
       // #region ACCULTURATION & CHANGE MANAGEMENT
       {
         only: ["dev"],
-        fr: "Acculturation digitale, mise en place des outils digitaux internes et formation des équipes à leur utilisation, accompagnement au changement",
-        en: "Digital acculturation, deployed new internal digital tools and trained the teams to use them, change management",
+        fr: "Acculturation digitale et accompagnement au changement",
+        en: "Digital acculturation and change management",
       },
       {
         only: ["hybrid", "pm"],
-        tag: ["hybrid", "pm"],
+        firstFor: ["hybrid", "pm"],
         fr: "Mise en place d'outils, formation, et accompagnement au changement",
         en: "Deployed new tools, trainings, and change management",
       },
       // #endregion ACCULTURATION & CHANGE MANAGEMENT
       // ---------------------
       {
-        tag: ["hybrid", "pm"],
-        fr: "Amélioration des outils de suivi de projet, pour fluidifier la gestion et le reporting",
-        en: "Improved project tracking tools, for better project management and reporting",
+        firstFor: ["hybrid", "pm"],
+        fr: "Fluidification de la gestion et du reporting",
+        en: "Improved project tracking and reporting",
       },
     ],
   },

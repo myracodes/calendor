@@ -1,4 +1,4 @@
-import { EXPERIENCES, EXPERIENCES_TITLES } from "./content/experiences"
+import { EXPERIENCES, EXPERIENCES_TITLE } from "./content/experiences"
 import {
   CONTACT_PLACEHOLDER,
   DEFAULT_TITLES,
@@ -7,7 +7,7 @@ import {
   PITCHES,
 } from "./content/profile"
 import { SIDEBAR } from "./content/sidebar"
-import { SIDE_PROJECTS, SIDE_PROJECTS_TITLE } from "./content/sideProjects"
+import { SIDE_PROJECTS } from "./content/sideProjects"
 import type {
   CvLanguage,
   CvLocale,
@@ -44,7 +44,7 @@ function optionalTexts(
 }
 
 // Filtrage puis réordonnancement selon l'accroche choisie (voir
-// PitchTaggedText dans types.ts) : appliqués avant la résolution de langue,
+// LocalizedMission dans types.ts) : appliqués avant la résolution de langue,
 // sur les missions des expériences et de leurs projets.
 
 /**
@@ -62,21 +62,16 @@ function filterByPitch<T extends { only?: CvPitch[] }>(
 }
 
 /**
- * Trie un tableau tagué pour une accroche donnée : les items tagués pour
- * cette accroche remontent en tête (ordre relatif conservé), les items non
- * tagués gardent leur position déclarée, ceux tagués pour une autre accroche
- * redescendent en fin.
+ * Place en tête les items marqués `firstFor` l'accroche choisie. L'ordre du
+ * fichier est conservé dans chacun des deux groupes.
  */
-function sortByPitch<T extends { tag?: CvPitch[] }>(
+function sortByPitch<T extends { firstFor?: CvPitch[] }>(
   items: T[],
   pitch: CvPitch,
 ): T[] {
   return [
-    ...items.filter(item => item.tag?.includes(pitch)),
-    ...items.filter(item => item.tag === undefined),
-    ...items.filter(
-      item => item.tag !== undefined && !item.tag.includes(pitch),
-    ),
+    ...items.filter(item => item.firstFor?.includes(pitch)),
+    ...items.filter(item => !item.firstFor?.includes(pitch)),
   ]
 }
 
@@ -90,7 +85,7 @@ function applyPitchToProject(
   }
 }
 
-/** Filtre puis réordonne les missions d'une expérience, et celles de ses projets s'il y en a. */
+/** Filtre puis réordonne les missions d'une expérience, et celles de ses projets visibles s'il y en a. */
 function applyPitchToExperience(
   experience: LocalizedExperience,
   pitch: CvPitch,
@@ -100,9 +95,9 @@ function applyPitchToExperience(
     missions:
       experience.missions &&
       sortByPitch(filterByPitch(experience.missions, pitch), pitch),
-    projects: experience.projects?.map(project =>
-      applyPitchToProject(project, pitch),
-    ),
+    projects: experience.projects
+      ?.filter(project => !project.hiddenFor?.includes(pitch))
+      .map(project => applyPitchToProject(project, pitch)),
   }
 }
 
@@ -111,6 +106,11 @@ function resolveExperience(
   language: CvLanguage,
   pitch: CvPitch,
 ): Experience {
+  // Masquée pour l'accroche "pm" : la stack technique n'a pas sa place sur
+  // un CV de cheffe de projet.
+  const visibleStack = (stack: LocalizedText[] | undefined) =>
+    pitch === "pm" ? undefined : optionalTexts(stack, language)
+
   return {
     page: experience.pageFor?.[pitch] ?? experience.page,
     role: localizedText(experience.role, language),
@@ -125,46 +125,33 @@ function resolveExperience(
       missions: project.missions.map(mission =>
         localizedText(mission, language),
       ),
+      stack: visibleStack(project.stack),
     })),
-    // Masquée pour l'accroche "pm" : la stack technique n'a pas sa place sur
-    // un CV de cheffe de projet.
-    stack:
-      pitch === "pm" ? undefined : optionalTexts(experience.stack, language),
+    stack: visibleStack(experience.stack),
   }
 }
 
 /**
- * Expériences résolues pour une langue et une accroche données : à appeler à
- * la génération du CV (voir CvPage.tsx) une fois l'accroche choisie, plutôt
- * que d'utiliser CV_LOCALES[language].cv.experiences qui fige l'accroche
- * "dev". Les expériences marquées `hiddenFor` cette accroche sont retirées,
- * celles marquées `pageFor` basculent sur la page indiquée.
+ * Expériences puis side projects, résolus pour une langue et une accroche
+ * données : à appeler à la génération du CV (voir CvPage.tsx) une fois
+ * l'accroche choisie, plutôt que d'utiliser
+ * CV_LOCALES[language].cv.experiences qui fige l'accroche "dev". Les
+ * expériences marquées `hiddenFor` cette accroche sont retirées, celles
+ * marquées `pageFor` basculent sur la page indiquée.
  */
 export function resolveExperiences(
   pitch: CvPitch,
   language: CvLanguage,
 ): Experience[] {
-  return EXPERIENCES.filter(
-    experience => !experience.hiddenFor?.includes(pitch),
-  ).map(experience =>
-    resolveExperience(
-      applyPitchToExperience(experience, pitch),
-      language,
-      pitch,
-    ),
-  )
-}
-
-/** Side projects résolus pour une langue et une accroche données — même logique que resolveExperiences. */
-export function resolveSideProjects(
-  pitch: CvPitch,
-  language: CvLanguage,
-): Experience[] {
-  return SIDE_PROJECTS.filter(
-    project => !project.hiddenFor?.includes(pitch),
-  ).map(project =>
-    resolveExperience(applyPitchToExperience(project, pitch), language, pitch),
-  )
+  return [...EXPERIENCES, ...SIDE_PROJECTS]
+    .filter(experience => !experience.hiddenFor?.includes(pitch))
+    .map(experience =>
+      resolveExperience(
+        applyPitchToExperience(experience, pitch),
+        language,
+        pitch,
+      ),
+    )
 }
 
 /**
@@ -203,14 +190,7 @@ function buildLocale(language: CvLanguage): CvLocale {
   return {
     cv: {
       name: NAME,
-      sectionTitles: {
-        experiences: localizedText(EXPERIENCES_TITLES.experiences, language),
-        experiencesSuite: localizedText(
-          EXPERIENCES_TITLES.experiencesSuite,
-          language,
-        ),
-        sideProjects: localizedText(SIDE_PROJECTS_TITLE, language),
-      },
+      experiencesTitle: localizedText(EXPERIENCES_TITLE, language),
       contact: CONTACT_PLACEHOLDER.map(line => ({
         text: localizedText(line.text, language),
         url: line.url,
@@ -219,13 +199,11 @@ function buildLocale(language: CvLanguage): CvLocale {
         id: line.id,
         text: localizedText(line.text, language),
       })),
-      // Accroche par défaut "dev" : CvPage.tsx recalcule ces trois tableaux
-      // via resolveSidebar/resolveExperiences/resolveSideProjects dès qu'une
-      // accroche est choisie, pour appliquer le masquage et le
-      // réordonnancement des items tagués.
+      // Accroche par défaut "dev" : CvPage.tsx recalcule ces deux tableaux
+      // via resolveSidebar/resolveExperiences dès qu'une accroche est choisie,
+      // pour appliquer le masquage et l'ordre propres à chaque accroche.
       sidebar: resolveSidebar("dev", language),
       experiences: resolveExperiences("dev", language),
-      sideProjects: resolveSideProjects("dev", language),
     },
     pitches: {
       dev: localizedText(PITCHES.dev, language),

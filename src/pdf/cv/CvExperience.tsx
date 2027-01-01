@@ -4,14 +4,15 @@ import { CvRichText } from "./CvRichText"
 import {
   CV_BODY_LINE_HEIGHT,
   CV_GOLD,
+  CV_PURPLE,
+  CV_PURPLE_DARK,
   CV_TEXT,
-  CV_VIOLET,
-  CV_VIOLET_SOFT,
+  EXPERIENCE_SPACING,
 } from "./cvTheme"
 
 const styles = StyleSheet.create({
   block: {
-    marginBottom: 14,
+    marginBottom: EXPERIENCE_SPACING,
   },
   // Bloc englobant poste + employeur : les deux sont imbriqués dans un même
   // Text (voir CvExperience) pour s'écouler comme du texte inline — sur une
@@ -21,20 +22,20 @@ const styles = StyleSheet.create({
   },
   // Poste (ex : "Développeuse front-end")
   role: {
-    fontSize: 11,
+    fontSize: 10, // plus petit que le titre de section (CvSectionTitle)
     fontWeight: "bold",
-    color: CV_VIOLET,
+    color: CV_PURPLE,
   },
   // Nom de l'entreprise
   employer: {
-    fontSize: 10, // plus petit que l'intitulé de poste qu'il complète
+    fontSize: 9, // plus petit que l'intitulé de poste qu'il complète
     fontWeight: "medium",
-    color: CV_VIOLET_SOFT,
+    color: CV_PURPLE_DARK,
   },
   // Composition de l'équipe
   team: {
     fontSize: 8.5,
-    color: CV_VIOLET_SOFT,
+    color: CV_PURPLE_DARK,
     lineHeight: CV_BODY_LINE_HEIGHT,
     marginBottom: 2,
   },
@@ -54,7 +55,7 @@ const styles = StyleSheet.create({
   stack: {
     fontSize: 8.5, // plus petit que le corps de texte
     fontWeight: "medium",
-    color: CV_VIOLET,
+    color: CV_PURPLE,
     lineHeight: CV_BODY_LINE_HEIGHT,
     marginTop: 2, // avec le marginBottom de la dernière mission : double espacement avant le pied d'expérience
   },
@@ -66,9 +67,9 @@ const styles = StyleSheet.create({
   },
   // Nom d'un projet au sein de l'expérience : sous-titre entre le poste et les missions.
   projectName: {
-    fontSize: 9.5,
+    fontSize: 9,
     fontWeight: "bold",
-    color: CV_VIOLET,
+    color: CV_PURPLE,
     marginTop: 3, // détache chaque projet du bloc précédent
     marginBottom: 1,
   },
@@ -107,10 +108,26 @@ function ExperienceBody({
   )
 }
 
+/** Technologies séparées par des "/", en pied d'une expérience ou d'un de ses projets. */
+function StackLine({ stack }: Pick<Experience, "stack">) {
+  if (stack === undefined) return null
+  return (
+    <Text style={styles.stack}>
+      {stack.map((techno, i) => (
+        <Text key={techno}>
+          {i > 0 && <Text style={styles.stackSeparator}> / </Text>}
+          {techno}
+        </Text>
+      ))}
+    </Text>
+  )
+}
+
 /**
  * Une expérience professionnelle : poste, employeur, puis son corps (équipe,
  * contexte, missions) — ou, si elle est découpée en `projects`, le même corps
- * répété pour chaque projet sous son nom — et la stack en pied.
+ * répété pour chaque projet sous son nom, avec sa propre stack s'il en a une —
+ * et la stack commune en pied.
  */
 export function CvExperience({ experience }: { experience: Experience }) {
   return (
@@ -135,18 +152,10 @@ export function CvExperience({ experience }: { experience: Experience }) {
             context={project.context}
             missions={project.missions}
           />
+          <StackLine stack={project.stack} />
         </View>
       ))}
-      {experience.stack !== undefined && (
-        <Text style={styles.stack}>
-          {experience.stack.map((techno, i) => (
-            <Text key={techno}>
-              {i > 0 && <Text style={styles.stackSeparator}> / </Text>}
-              {techno}
-            </Text>
-          ))}
-        </Text>
-      )}
+      <StackLine stack={experience.stack} />
     </View>
   )
 }

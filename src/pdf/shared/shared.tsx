@@ -43,7 +43,7 @@ Font.register({
     { src: `${BASE}fonts/Carlito-Bold.ttf`, fontWeight: "bold" },
   ],
 })
-// Quicksand : sans-serif arrondie, la police du CV (voir src/pdf/cvTheme.ts).
+// Quicksand : sans-serif arrondie, la police du CV (voir src/pdf/cv/cvTheme.ts).
 Font.register({
   family: "Quicksand",
   fonts: [

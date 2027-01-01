@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from "@react-pdf/renderer"
-import { CV_AMBER, CV_GOLD_LIGHT, CV_VIOLET, CV_WHITE } from "./cvTheme"
+import { CV_AMBER, CV_GOLD_LIGHT, CV_PURPLE, CV_WHITE } from "./cvTheme"
 
 const styles = StyleSheet.create({
   container: {
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
   text: {
     fontSize: 11,
     fontWeight: "bold",
-    color: CV_VIOLET,
+    color: CV_PURPLE,
   },
   textInverse: {
     color: CV_WHITE,

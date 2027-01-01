@@ -8,16 +8,21 @@ import {
   CV_BODY_LINE_HEIGHT,
   CV_FONT,
   CV_FONT_DISPLAY,
+  CV_PURPLE,
+  CV_PURPLE_DARK,
   CV_TEXT,
-  CV_VIOLET,
-  CV_VIOLET_BG,
+  EXPERIENCE_SPACING,
+  SIDEBAR_ITEM_SPACING,
+  SIDEBAR_PADDING,
+  SIDEBAR_SECTION_SPACING,
   TITLE_FONTSIZE,
   TITLE_PADDING_TOP,
 } from "./cvTheme"
 
-// Mise en page du CV : deux pages A4 portrait, chacune découpée en deux
+// Mise en page du CV : une ou deux pages A4 portrait, chacune découpée en deux
 // colonnes (sidebar à gauche, expériences à droite). Le contenu de chaque
-// page est choisi via le champ `page` des blocs de src/cv/content/.
+// page est choisi via les champs `page` et `pageFor` des blocs de
+// src/cv/content/.
 const styles = StyleSheet.create({
   page: {
     fontFamily: CV_FONT,
@@ -26,28 +31,31 @@ const styles = StyleSheet.create({
   },
   sidebar: {
     width: "31%",
-    backgroundColor: CV_VIOLET_BG,
-    padding: 20,
+    backgroundColor: CV_PURPLE_DARK,
+    padding: SIDEBAR_PADDING,
     paddingTop: CONTENT_PADDING,
+    paddingBottom:
+      SIDEBAR_PADDING - SIDEBAR_SECTION_SPACING - SIDEBAR_ITEM_SPACING, // l'espace sous le dernier item et sa section complète la marge : sans ça, il déborde et crée une page vide
   },
   // main --> colonne de droite : expériences et side projects
   main: {
     flex: 1,
     padding: CONTENT_PADDING,
     paddingTop: TITLE_PADDING_TOP,
+    paddingBottom: CONTENT_PADDING - EXPERIENCE_SPACING, // l'espace sous le dernier bloc complète la marge : sans ça, il déborde et crée une page vide
     paddingLeft: 20, // moins qu'à droite : l'aplat violet de la sidebar marque déjà la séparation
   },
   title: {
     // le titre du CV (nom + rôle) est le plus gros élément de la page
     fontFamily: CV_FONT_DISPLAY,
     fontSize: TITLE_FONTSIZE,
-    color: CV_VIOLET,
+    color: CV_PURPLE,
     marginBottom: 4,
   },
   pitch: {
     fontSize: 9,
     lineHeight: CV_BODY_LINE_HEIGHT,
-    marginBottom: 14,
+    marginBottom: 12,
   },
   pagination: {
     position: "absolute",
@@ -58,53 +66,29 @@ const styles = StyleSheet.create({
   },
 })
 
-/**
- * Une section de la colonne principale (expériences ou side projects) : son
- * titre puis un bloc par expérience. Rien du tout si la liste est vide — pas
- * de titre orphelin quand une page n'a aucun bloc de cette section.
- */
-function ExperienceSection({
-  title,
-  experiences,
-}: {
-  title: string
-  experiences: Experience[]
-}) {
-  if (experiences.length === 0) return null
-  return (
-    <>
-      <CvSectionTitle>{title}</CvSectionTitle>
-      {experiences.map(experience => (
-        <CvExperience
-          key={`${experience.role} / ${experience.employer}`}
-          experience={experience}
-        />
-      ))}
-    </>
-  )
+/** Les expériences d'une page (side projects compris), un bloc chacune. */
+function ExperienceList({ experiences }: { experiences: Experience[] }) {
+  return experiences.map(experience => (
+    <CvExperience
+      key={`${experience.role} / ${experience.employer}`}
+      experience={experience}
+    />
+  ))
 }
 
 /**
- * Document PDF "CV" : une ou deux pages A4 portrait au style du CV d'origine
- * (violet/doré). La page 2 n'est rendue que si un pitch (ex. "pm", allégé
- * pour tenir sur une page) y laisse effectivement du contenu — sidebar,
- * expériences ou side projects — une fois résolu (voir CvPage.tsx).
+ * Document PDF "CV" : une ou deux pages A4 portrait. La page 2 n'est rendue que
+ * si l'accroche choisie y laisse du contenu (sidebar ou expériences).
  */
 export function CvDocument({ cv }: { cv: CvData }) {
   const sidebarSections = (page: CvPageNumber) =>
     cv.sidebar.filter(section => section.page === page)
   const experiences = (page: CvPageNumber) =>
     cv.experiences.filter(experience => experience.page === page)
-  const sideProjects = (page: CvPageNumber) =>
-    cv.sideProjects.filter(project => project.page === page)
 
   const page2Sidebar = sidebarSections(2)
   const page2Experiences = experiences(2)
-  const page2SideProjects = sideProjects(2)
-  const hasPage2 =
-    page2Sidebar.length > 0 ||
-    page2Experiences.length > 0 ||
-    page2SideProjects.length > 0
+  const hasPage2 = page2Sidebar.length > 0 || page2Experiences.length > 0
 
   return (
     <Document title={`CV - ${cv.name}`} author={cv.name}>
@@ -116,14 +100,8 @@ export function CvDocument({ cv }: { cv: CvData }) {
         <View style={styles.main}>
           <Text style={styles.title}>{cv.title}</Text>
           <Text style={styles.pitch}>{cv.pitch}</Text>
-          <ExperienceSection
-            title={cv.sectionTitles.experiences}
-            experiences={experiences(1)}
-          />
-          <ExperienceSection
-            title={cv.sectionTitles.sideProjects}
-            experiences={sideProjects(1)}
-          />
+          <CvSectionTitle>{cv.experiencesTitle}</CvSectionTitle>
+          <ExperienceList experiences={experiences(1)} />
         </View>
         {hasPage2 && <Text style={styles.pagination}>1/2</Text>}
       </Page>
@@ -134,14 +112,7 @@ export function CvDocument({ cv }: { cv: CvData }) {
             <CvSidebarSections sections={page2Sidebar} />
           </View>
           <View style={styles.main}>
-            <ExperienceSection
-              title={cv.sectionTitles.experiencesSuite}
-              experiences={page2Experiences}
-            />
-            <ExperienceSection
-              title={cv.sectionTitles.sideProjects}
-              experiences={page2SideProjects}
-            />
+            <ExperienceList experiences={page2Experiences} />
           </View>
           <Text style={styles.pagination}>2/2</Text>
         </Page>

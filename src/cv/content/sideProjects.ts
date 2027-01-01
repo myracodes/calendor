@@ -1,122 +1,144 @@
-import type { LocalizedExperience, LocalizedText } from "../types"
+import type { LocalizedExperience } from "../types"
 
-// Side projects du CV, affichés après les expériences de leur page.
+// Side projects du CV, affichés à la suite des expériences de leur page, dans
+// la même section.
 // Même structure et même rendu qu'une expérience professionnelle.
 // - `page` (1 ou 2) : déplacer un projet d'une page à l'autre pour rééquilibrer.
 // - Dans les textes, les segments entre ** sont rendus en gras violet.
 // - Les deux langues s'écrivent côte à côte (fr/en), ou en une fois via
 //   bothLanguages quand le texte est identique — voir LocalizedText dans ../types.ts.
-// - Une mission peut être taguée `tag: [...]` (ex. `tag: ["hybrid", "pm"]`)
-//   pour remonter en tête (ou redescendre en fin) de sa liste quand une des
-//   accroches listées est choisie. Elle peut aussi être réservée à un
-//   sous-ensemble d'accroches avec `only: [...]` (ex. `only: ["hybrid", "pm"]`) :
-//   elle n'apparaît alors que pour les accroches listées — voir
-//   PitchTaggedText dans ../types.ts.
+// - Ordre et visibilité des missions : `firstFor` et `only`, voir
+//   LocalizedMission dans ../types.ts.
+// - Un projet n'a qu'un seul bloc, commun à toutes les accroches : ce qui est
+//   propre à l'une d'elles va dans ses missions, avec `only`.
 // - Un side project entier peut être marqué `hiddenFor: ["pm"]` (ou toute
-//   autre accroche) pour être masqué entièrement — voir resolveSideProjects
+//   autre accroche) pour être masqué entièrement — voir resolveExperiences
 //   dans ../buildLocale.ts.
-
-/** Titre de la section. */
-export const SIDE_PROJECTS_TITLE: LocalizedText = {
-  bothLanguages: "Side projects",
-}
 
 export const SIDE_PROJECTS: LocalizedExperience[] = [
   {
     page: 2,
-    role: { bothLanguages: "Calendor" },
+    pageFor: { pm: 1 },
+    role: { bothLanguages: "Side projects" },
     employer: {
-      fr: "Projet personnel (2026 - aujourd'hui)",
-      en: "Personal solo project (2026 - present)",
+      fr: "Projets personnels (2026)",
+      en: "Personal solo projects (Started in 2026)",
     },
-    hiddenFor: ["pm"],
-    context: [
+    team: {
+      fr: "Mes rôles : Product Owner, développeuse full-stack, UX/UI designer, DevOps",
+      en: "Roles I occupy: Product Owner, full-stack developer, UX/UI designer, DevOps",
+    },
+    projects: [
       {
-        fr: "Application web qui génère des documents PDF personnalisés.",
-        en: "Web app generating personalized PDF documents.",
+        name: { fr: "Application mobile : Habits", en: "Mobile app: Habits" },
+        context: [
+          {
+            fr: "Suivi et gamification d'habitudes : objectifs, tableaux de bord, niveaux et badges.",
+            en: "Habit tracking with gamification: goals, dashboards, levels, and badges.",
+          },
+        ],
+        missions: [
+          {
+            only: ["pm"],
+            fr: "**Pilotage** : roadmap, découpage, livraison incrémentale, arbitrages produit",
+            en: "**Roadmap-driven**: task breakdown, incremental delivery, product trade-offs",
+          },
+          {
+            only: ["dev", "hybrid"],
+            fr: "API REST **Java / Spring Boot** en **architecture hexagonale**, créée pour apprendre Java",
+            en: "**Java / Spring Boot** REST API with a **hexagonal architecture**, built to learn Java",
+          },
+          {
+            only: ["dev", "hybrid"],
+            fr: "Front-end **Angular 22** (PWA), utilisable **hors ligne** avec synchronisation différée",
+            en: "**Angular 22** front end (PWA), usable **offline** with deferred synchronization",
+          },
+          {
+            only: ["dev", "hybrid"],
+            fr: "Tests automatisés et déploiement continu (**GitHub Actions**, Docker)",
+            en: "Automated tests and continuous deployment (**GitHub Actions**, Docker)",
+          },
+        ],
+        stack: [
+          { bothLanguages: "Java 25" },
+          { bothLanguages: "Spring Boot 4" },
+          { bothLanguages: "Angular 22" },
+          { bothLanguages: "PostgreSQL" },
+          { bothLanguages: "Supabase" },
+          { bothLanguages: "Docker" },
+          { bothLanguages: "GitHub Actions" },
+        ],
       },
-    ],
-    missions: [
       {
-        tag: ["hybrid"],
-        fr: "Pilotage du projet en autonomie complète : cadrage du besoin, priorisation des fonctionnalités, arbitrages scope/délai, de l'idée à la mise en production",
-        en: "End-to-end project ownership in full autonomy: scoping requirements, prioritizing features, scope/timeline trade-offs, from idea to production",
+        name: {
+          fr: "Application web : Calendor",
+          en: "Web application: Calendor",
+        },
+        context: [
+          {
+            fr: "Utilitaire personnel tout-en-un : 14 modules, permettant de générer des PDF personnalisés ou conserver des données. **Ce CV a été généré par Calendor.**",
+            en: "All-in-one personal utility: 14 modules to generate personalized PDF documents or store data. **This resume was generated by Calendor.**",
+          },
+        ],
+        missions: [
+          {
+            fr: "**Pilotage**, priorisation, conception, développement, arbitrages, et mise en production.",
+            en: "**End-to-end ownership**: prioritization, design, development, trade-offs, and production deployment.",
+          },
+          {
+            only: ["dev", "hybrid"],
+            fr: "**Authentification** et **base de données** (Supabase)",
+            en: "**Authentication** and **database** (Supabase)",
+          },
+          {
+            only: ["dev", "hybrid"],
+            fr: "Accessibilité **WCAG AAA**",
+            en: "**WCAG AAA** accessibility",
+          },
+          {
+            // only: ["dev", "hybrid"],
+            fr: "**IA** : agents et skills dédiés, aide à la conception",
+            en: "**AI**: dedicated agents and skills, design assistance",
+          },
+          {
+            only: ["dev", "hybrid"],
+            firstFor: ["hybrid"],
+            fr: "Définition de la roadmap",
+            en: "Roadmap definition",
+          },
+          {
+            only: ["dev", "hybrid"],
+            firstFor: ["hybrid"],
+            fr: "Conception des fonctionnalités, de l'UX/UI, et des documents générés",
+            en: "Designing features, UX/UI, and the generated documents",
+          },
+        ],
+        stack: [
+          { bothLanguages: "React 19" },
+          { bothLanguages: "TypeScript" },
+          { bothLanguages: "Vite" },
+          { bothLanguages: "Supabase" },
+          { bothLanguages: "Claude Code" },
+        ],
       },
-      {
-        fr: "**Authentification** et **base de données** (Subapase)",
-        en: "**Authentication** and **database** (Supabase)",
-      },
-      {
-        fr: "Qualité : TypeScript, Biome + oxlint, accessibilité **WCAG AAA**",
-        en: "Quality: TypeScript, Biome + oxlint, **WCAG AAA** accessibility",
-      },
-      {
-        fr: "Développement **assisté par IA** : règles d'agents centralisées (AGENTS.md), relecture systématique, adaptation du modèle à la tâche",
-        en: "**AI-assisted development**: centralized agent rules (AGENTS.md), systematic review, model adaptation to the task",
-      },
-      {
-        tag: ["hybrid", "pm"],
-        fr: "Définition de la roadmap",
-        en: "Roadmap definition",
-      },
-      {
-        tag: ["hybrid"],
-        fr: "Conception des fonctionnalités, de l'UX/UI, et des documents générés",
-        en: "Designing features, UX/UI, and the generated documents",
-      },
-      {
-        fr: "**Ce CV a été généré par Calendor.**",
-        en: "**This resume was generated by Calendor.**",
-      },
-    ],
-    stack: [
-      { bothLanguages: "React 19" },
-      { bothLanguages: "TypeScript" },
-      { bothLanguages: "Vite" },
-      { bothLanguages: "@react-pdf/renderer" },
-      { bothLanguages: "Supabase" },
-      { bothLanguages: "Biome" },
-      { bothLanguages: "oxlint" },
-      { bothLanguages: "GitHub Pages" },
-      { bothLanguages: "Claude Code" },
     ],
   },
   {
     page: 2,
     role: { bothLanguages: "Resume" },
     employer: {
-      fr: "Projet personnel (2025 - aujourd'hui)",
-      en: "Personal solo project (2025 - present)",
+      fr: "Projet personnel (2023)",
+      en: "Personal solo project (2023)",
     },
     hiddenFor: ["pm"],
+    team: {
+      fr: "Mes rôles : développeuse front-end, UX/UI designer",
+      en: "Roles I occupy: front-end developer, UX/UI designer",
+    },
     context: [
       {
-        fr: "CV en ligne développé en Angular.",
-        en: "Online resume built with Angular.",
-      },
-    ],
-    missions: [
-      {
-        fr: "Site **Angular 19** avec rendu côté serveur (**SSR**)",
-        en: "**Angular 19** website with server-side rendering (**SSR**)",
-      },
-      {
-        fr: "**Internationalisation** français / anglais (@angular/localize)",
-        en: "French / English **internationalization** (@angular/localize)",
-      },
-      {
-        fr: "Définition du design, de l'UX/UI, de l'architecture, de la structure du contenu",
-        en: "Design, UX/UI, architecture, and content structure definition",
-      },
-      {
-        only: ["dev"],
-        fr: "Composants **PrimeNG**",
-        en: "**PrimeNG** components",
-      },
-      {
-        only: ["dev"],
-        fr: "Tests unitaires **Jasmine / Karma**",
-        en: "**Jasmine / Karma** unit tests",
+        fr: "CV en ligne développé en Angular avec rendu côté serveur (**SSR**), internationalisation, dark mode, et un design system personnalisé. Déployé sur GitHub Pages.",
+        en: "Online resume built with Angular with server-side rendering (**SSR**), internationalization, dark mode, and a custom design system. Deployed on GitHub Pages.",
       },
     ],
     stack: [

@@ -4,7 +4,6 @@ import {
   CV_LOCALES,
   resolveExperiences,
   resolveSidebar,
-  resolveSideProjects,
 } from "../../cv/buildLocale"
 import { fetchCvContact } from "../../cv/fetchCvContact"
 import type { CvContact, CvData, CvLanguage, CvPitch } from "../../cv/types"
@@ -30,7 +29,7 @@ export function CvPage() {
   )
   // Accroche choisie selon le type de poste visé (dev par défaut) : choisit
   // le texte d'accroche et le titre par défaut, et réordonne les missions
-  // taguées (voir PitchTaggedText dans ../../cv/types.ts).
+  // (voir LocalizedMission dans ../../cv/types.ts).
   const [pitch, setPitch] = usePersistentState<CvPitch>("cv.pitch", "dev")
   // Titre affiché en haut du CV : vide = titre par défaut de l'accroche choisie (voir defaultTitle).
   const [title, setTitle] = usePersistentState("cv.title", "")
@@ -97,7 +96,6 @@ export function CvPage() {
         hideActivities ? ["activities"] : [],
       ),
       experiences: resolveExperiences(pitch, language),
-      sideProjects: resolveSideProjects(pitch, language),
       title: title.trim() === "" ? defaultTitle : title.trim(),
       pitch: pitchText.trim() === "" ? defaultPitch : pitchText.trim(),
       photo: cvPhoto,
@@ -216,7 +214,7 @@ export function CvPage() {
 
         {isDevEnvironment && (
           <Alert variantColor="danger" title="Mode développement">
-            Le PDF généré ne contiendra pas les vraies données.
+            Le PDF généré pourrait ne pas contenir les vraies données.
           </Alert>
         )}
 

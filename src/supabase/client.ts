@@ -1,4 +1,4 @@
-// Client Supabase de l'app (authentification, et bientôt données partagées).
+// Client Supabase de l'app (authentification et données).
 //
 // L'URL et la clé "anon" viennent du dashboard Supabase (Settings → API).
 // Ce ne sont PAS des secrets : elles finissent dans le bundle et sont conçues
@@ -14,10 +14,9 @@ const url = import.meta.env.VITE_SUPABASE_URL
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
 
 /**
- * false tant que le projet Supabase n'est pas configuré (variables absentes) :
- * l'app fonctionne alors comme avant, SANS verrou. Le verrou s'active tout seul
- * dès que les variables sont présentes — ça permet de fusionner ce code sans
- * casser le site le temps de créer le projet Supabase.
+ * false si le projet Supabase n'est pas configuré (variables absentes) : l'app
+ * fonctionne alors SANS verrou. Il s'active tout seul dès que les variables
+ * sont présentes.
  */
 export const isSupabaseConfigured = Boolean(url) && Boolean(anonKey)
 
