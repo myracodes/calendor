@@ -72,7 +72,7 @@ export const SIDEBAR: LocalizedSidebarSection[] = [
       },
       {
         label: { fr: "Gestion de projet", en: "Project management" },
-        hiddenFor: ["dev", "hybrid"],
+        hiddenFor: ["dev"],
         lines: [
           {
             bothLanguages:

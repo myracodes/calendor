@@ -30,7 +30,9 @@ export function CvPage() {
   // Accroche choisie selon le type de poste visé (dev par défaut) : choisit
   // le texte d'accroche et le titre par défaut, et réordonne les missions
   // (voir LocalizedMission dans ../../cv/types.ts).
-  const [pitch, setPitch] = usePersistentState<CvPitch>("cv.pitch", "dev")
+  const [storedPitch, setPitch] = usePersistentState<CvPitch>("cv.pitch", "dev")
+  // Une valeur enregistrée inconnue retombe sur l'accroche par défaut.
+  const pitch: CvPitch = storedPitch === "pm" ? "pm" : "dev"
   // Titre affiché en haut du CV : vide = titre par défaut de l'accroche choisie (voir defaultTitle).
   const [title, setTitle] = usePersistentState("cv.title", "")
   // Texte de l'accroche : vide = texte par défaut de l'accroche choisie (voir defaultPitch).
@@ -155,9 +157,6 @@ export function CvPage() {
                 onChange={e => setPitch(e.target.value as CvPitch)}
               >
                 <option value="dev">Développeuse (défaut)</option>
-                <option value="hybrid">
-                  Cheffe de projet IT & développeuse web
-                </option>
                 <option value="pm">Cheffe de projet IT</option>
               </select>
             </label>

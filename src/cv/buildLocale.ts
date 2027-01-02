@@ -207,12 +207,10 @@ function buildLocale(language: CvLanguage): CvLocale {
     },
     pitches: {
       dev: localizedText(PITCHES.dev, language),
-      hybrid: localizedText(PITCHES.hybrid, language),
       pm: localizedText(PITCHES.pm, language),
     },
     titles: {
       dev: localizedText(DEFAULT_TITLES.dev, language),
-      hybrid: localizedText(DEFAULT_TITLES.hybrid, language),
       pm: localizedText(DEFAULT_TITLES.pm, language),
     },
   }

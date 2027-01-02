@@ -10,9 +10,9 @@ import type { LocalizedExperience, LocalizedText } from "../types"
 // - Les deux langues s'écrivent côte à côte (fr/en), ou en une fois via
 //   bothLanguages quand le texte est identique — voir LocalizedText dans ../types.ts.
 // - Les missions s'affichent dans l'ordre du fichier. Une mission marquée
-//   `firstFor: ["hybrid", "pm"]` passe en tête de sa liste pour ces accroches,
-//   sans bouger pour les autres ; marquée `only: ["hybrid", "pm"]`, elle
-//   n'apparaît que pour ces accroches — voir LocalizedMission dans ../types.ts.
+//   `firstFor: ["pm"]` passe en tête de sa liste pour cette accroche, sans
+//   bouger pour l'autre ; marquée `only: ["pm"]`, elle n'apparaît que pour
+//   cette accroche — voir LocalizedMission dans ../types.ts.
 
 /** Titre de la section, affiché en page 1 uniquement. */
 export const EXPERIENCES_TITLE: LocalizedText = {
@@ -44,7 +44,7 @@ export const EXPERIENCES: LocalizedExperience[] = [
     missions: [
       // #region FEATURES
       {
-        only: ["dev", "hybrid"],
+        only: ["dev"],
         fr: "Refontes (full-stack), nouvelles fonctionnalités et correction de bugs (front-end)",
         en: "Redesigns (full-stack), new features and bug fixes (front-end)",
       },
@@ -57,7 +57,7 @@ export const EXPERIENCES: LocalizedExperience[] = [
       },
       // ---------------------
       {
-        only: ["dev", "hybrid"],
+        only: ["dev"],
         fr: "**Design System** (45 composants) : refontes, nouveautés, **accessibilité**",
         en: "**Design System** (45 components): redesigns, new features, **accessibility**",
       },
@@ -69,14 +69,13 @@ export const EXPERIENCES: LocalizedExperience[] = [
       },
       // ---------------------
       {
-        only: ["dev", "hybrid", "pm"],
-        firstFor: ["hybrid", "pm"],
+        firstFor: ["pm"],
         fr: "**Pilotage des sujets techniques** : analyse, EPIC, découpage, priorisation, et planification",
         en: "**Owned technical matters**: analysis, EPICs, task breakdown, prioritization, planning",
       },
       // ---------------------
       {
-        only: ["dev", "hybrid"],
+        only: ["dev"],
         fr: "**Dette technique** : 100% de tests legacy migrés, back-office legacy en cours de migration (52 pages sur 70), mises à jour de sécurité, montées de versions des librairies",
         en: "**Technical debt**: 100% of legacy tests migrated, legacy back-office migration in progress (52 out of 70 pages), security updates, upgraded libraries",
       },
@@ -90,11 +89,6 @@ export const EXPERIENCES: LocalizedExperience[] = [
         en: "**Reliability of tests and DX:** fixed 100% of flaky tests, eliminated false Chromatic diffs",
       },
       {
-        only: ["hybrid"],
-        fr: "**Correction de 100% des tests instables et des faux positifs** (dans la CI et Chromatic)",
-        en: "**Fixed 100% of unstable tests and false positives** (in CI, & Chromatic)",
-      },
-      {
         only: ["pm"],
         fr: "**Fiabilité des tests automatisés** : 100% des tests instables et des faux positifs corrigés",
         en: "**Automated test reliability**: fixed 100% of unstable tests and false positives",
@@ -102,14 +96,12 @@ export const EXPERIENCES: LocalizedExperience[] = [
       // #endregion DX et fiabilité des tests
       // ---------------------
       {
-        firstFor: ["hybrid"],
         fr: "**Réduction des coûts :** 40% d'économies sur la CI",
         en: "**Cost reduction**: 40% savings on CI yearly",
       },
       // ---------------------
       {
-        only: ["hybrid", "pm"],
-        firstFor: ["hybrid"],
+        only: ["pm"],
         fr: "Coordination avec les PO, QA et designer pour aligner besoins, contraintes et priorités.",
         en: "Coordinated with PO, QA, and design to align priorities.",
       },
@@ -121,32 +113,21 @@ export const EXPERIENCES: LocalizedExperience[] = [
       },
       // ---------------------
       {
-        firstFor: ["hybrid"],
-        only: ["hybrid", "pm"],
+        only: ["pm"],
         fr: "**Contribution à la vision produit** via des propositions d'améliorations UX/UI",
         en: "Contributed to the product vision through UX/UI improvement proposals",
       },
       // ---------------------
       {
-        only: ["dev", "hybrid"],
+        only: ["dev"],
         fr: "Partage : mise en place des ADR, présentations techniques",
         en: "Sharing: implemented ADRs, technical presentations",
       },
       // ---------------------
       // #region TRACKING TOOLS
-      // deux missions regroupées en une pour "pm", dont le CV doit tenir sur une page
       {
-        firstFor: ["hybrid"],
-        only: ["hybrid"],
-        fr: "**Mise en place / amélioration des outils et processus de suivi**.",
-        en: "**Implemented / improved tracking tools and processes**.",
-      },
-      // ---------------------
-      {
-        firstFor: ["hybrid"],
-        only: ["hybrid"],
-        fr: "Mise en place **d'automatisations** dans le backlog (GitHub Actions)",
-        en: "Implemented automations in backlog (GitHub Actions)",
+        fr: "Amélioration des outils de suivi et mise en place d'automatisations.",
+        en: "**Improved tracking tools**, and implemented automations.",
       },
       {
         only: ["pm"],
@@ -206,29 +187,20 @@ export const EXPERIENCES: LocalizedExperience[] = [
         missions: [
           // ---------------------
           {
-            only: ["dev", "hybrid"],
+            only: ["dev"],
             fr: "Portage des écrans (ASP.NET > Angular), intégration des API REST, correction des bugs",
             en: "Migrated ASP.NET screens to Angular, integrated REST APIs, fixed bugs",
           },
-          // ---------------------
-          // #region UX/UI COLLABORATION
           {
             only: ["dev"],
             fr: "Mise en place du **Design System**",
             en: "Implemented the **Design System**",
           },
           {
-            only: ["hybrid"],
-            fr: "Coordination avec l'UX/UI designer autour des contraintes techniques",
-            en: "Coordinated with the UX/UI regarding technical constraints",
-          },
-          {
             only: ["pm"],
-            fr: "Analyse des contraintes métier et techniques, gestion des incidents",
-            en: "Business and technical constraints analysis, incident management",
+            fr: "Coordination avec le designer, analyse des contraintes métier et techniques, gestion des incidents",
+            en: "Coordinated with the designer, analyzed business and technical constraints, managed incidents",
           },
-          // #endregion UX/UI COLLABORATION
-          // ---------------------
           {
             fr: "Mise en place de normes et bonnes pratiques",
             en: "Championed implementation of standards & best practices",
@@ -269,46 +241,28 @@ export const EXPERIENCES: LocalizedExperience[] = [
     ],
     missions: [
       {
-        only: ["dev", "hybrid"],
+        only: ["dev"],
         fr: "Développement **front-end et back-end (React / Node.js)**, refonte du site vitrine",
         en: "Developed **front-end and back-end (React / Node.js)**, completely revamped the GOOD Vibes marketing website",
       },
-      // ---------------------
-      // #region BUGS FIXING
-      // missions rédigées différemment selon le rôle
       {
         only: ["dev"],
         fr: "Correction des bugs, standardisation des composants",
         en: "Fixed production bugs and standardized components",
       },
       {
-        only: ["hybrid"],
-        fr: "Gestion des incidents",
-        en: "Incident management",
-      },
-      // #endregion BUGS FIXING
-      // ---------------------
-      {
-        firstFor: ["hybrid", "pm"],
+        firstFor: ["pm"],
         fr: "Amélioration continue : gestion des projets techniques de l'agence, documentation approfondie du code et des processus, amélioration des processus internes",
         en: "Drove continuous improvement: technical projects management, in-depth code documentation, internal processes",
       },
-      // ---------------------
       {
-        only: ["dev", "hybrid"],
+        only: ["dev"],
         fr: "Définition et application de la stratégie **SEO**",
         en: "Designed and rolled out the **SEO** strategy",
       },
-      // ---------------------
       {
         fr: "Mise en place d'outils digitaux & formation de l'équipe",
         en: "Set up and deployed digital tools, and trained the team to use them",
-      },
-      // ---------------------
-      {
-        only: ["hybrid"],
-        fr: "Monitoring de la qualité éditoriale (FR/EN) et applicative",
-        en: "Monitored editorial quality (FR/EN) and application quality",
       },
       {
         only: ["pm"],
@@ -361,15 +315,15 @@ export const EXPERIENCES: LocalizedExperience[] = [
         en: "Digital acculturation and change management",
       },
       {
-        only: ["hybrid", "pm"],
-        firstFor: ["hybrid", "pm"],
+        only: ["pm"],
+        firstFor: ["pm"],
         fr: "Mise en place d'outils, formation, et accompagnement au changement",
         en: "Deployed new tools, trainings, and change management",
       },
       // #endregion ACCULTURATION & CHANGE MANAGEMENT
       // ---------------------
       {
-        firstFor: ["hybrid", "pm"],
+        firstFor: ["pm"],
         fr: "Fluidification de la gestion et du reporting",
         en: "Improved project tracking and reporting",
       },

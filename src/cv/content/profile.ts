@@ -45,11 +45,6 @@ export const PITCHES: Record<CvPitch, LocalizedText> = {
     fr: `Développeuse web, avec ${getExperienceYears()} ans d'expérience. Je conçois des interfaces accessibles, je fiabilise la CI, les tests, et les processus, et je réduis et anticipe la dette technique.\nÀ l'aise pour cadrer et découper un sujet technique de bout en bout, avec l'IA comme accélérateur.`,
     en: `Web developer for ${getExperienceYears()} years. I develop accessible interfaces, improve CI, testing, and processes, and I reduce and anticipate technical debt.\nComfortable with scoping and breaking down a technical topic end-to-end, with AI as an accelerator.`,
   },
-  hybrid: {
-    fr: `Cheffe de projets IT issue du développement web, habituée aux environnements Agile. Mon double profil technique et métier facilite la collaboration entre le métier et la technique.\nGrâce à une compréhension fine des enjeux, j'estime de façon fiable, anticipe les risques et pilote des projets qui exigent rigueur et coordination, notamment dans le secteur bancaire. L'IA m'aide à améliorer l'efficacité au niveau du projet.`,
-    en: `IT Project Manager with a background in web development and experience in Agile environments. My hybrid profile facilitates collaboration and helps aligning business expectations with technical constraints.
-    With a strong understanding of technical challenges, I provide reliable estimates, anticipate risks, and manage projects requiring rigor and coordination. AI helps me to improve global efficiency.`,
-  },
   pm: {
     fr: `Cheffe de projets IT issue du développement web, avec ${getExperienceYears()} ans d'expérience dans la tech et 4 ans dans le secteur bancaire, et une forte sensibilité produit.\nMon double profil me permet d'assurer une coordination fluide entre équipes métier et technique, en garantissant la qualité du delivery.\nJ'anticipe les risques, j'optimise les processus, je facilite la communication, et je pilote des projets nécessitant de la rigueur. J'utilise l'IA pour renforcer l'efficacité collective.`,
     en: `IT Project Manager with a background in web development, ${getExperienceYears()} years of experience in tech, and 4 years in the banking sector, and a strong product sensibility.\nMy hybrid profile enables smooth coordination between business and technical teams, ensuring delivery quality.\nI anticipate risks, optimize processes, facilitate communication, and manage projects that require rigor. I use AI to strengthen collective efficiency.`,
@@ -59,10 +54,6 @@ export const PITCHES: Record<CvPitch, LocalizedText> = {
 /** Titre par défaut du CV selon l'accroche choisie ; reste modifiable sur la page CV. */
 export const DEFAULT_TITLES: Record<CvPitch, LocalizedText> = {
   dev: { fr: "Software developer", en: "Software Developer" },
-  hybrid: {
-    fr: "Cheffe de projet IT & développeuse web",
-    en: "IT Project Manager & Web Developer",
-  },
   pm: {
     fr: "Cheffe de projet IT - certifiée Scrum",
     en: "IT Project Manager - Scrum Certified",

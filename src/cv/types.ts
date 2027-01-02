@@ -24,12 +24,10 @@ export type LocalizedText =
 
 /**
  * Les accroches disponibles : "dev" (par défaut) pour postuler à des postes
- * de développeuse, "hybrid" pour des postes de cheffe de projet / dev
- * à double profil technique, "pm" pour des postes de cheffe de projet.
- * Les textes vivent dans content/profile.ts, le choix se
- * fait sur la page CV à la génération.
+ * de développeuse, "pm" pour des postes de cheffe de projet. Les textes vivent
+ * dans content/profile.ts, le choix se fait sur la page CV à la génération.
  */
-export type CvPitch = "dev" | "hybrid" | "pm"
+export type CvPitch = "dev" | "pm"
 
 /**
  * Une mission d'une expérience ou d'un de ses projets :
